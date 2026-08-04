@@ -26,6 +26,8 @@ export interface MixerGraph {
   tracks: Map<string, TrackNodes>;
   master: GainNode;
   limiter: DynamicsCompressorNode;
+  /** Final soft clipper — the thing that actually guarantees no overs. */
+  ceiling: WaveShaperNode;
   analyser: AnalyserNode;
   reverb: ConvolverNode;
   reverbReturn: GainNode;
@@ -42,6 +44,26 @@ function makeCurve(amount: number): Float32Array<ArrayBuffer> {
   for (let i = 0; i < n; i++) {
     const x = (i / (n - 1)) * 2 - 1;
     curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
+  }
+  return curve;
+}
+
+/**
+ * Transparent below -0.9 dBFS, asymptotic to 1.0 above it. The compressor ahead
+ * of it is a limiter in name only — with a 2 ms attack it lets transients
+ * through above the ceiling — and a bounce that clips is a bounce you have to
+ * redo. Samples beyond ±1 land on the curve's endpoints, so this is also a
+ * hard guarantee, not just a taper.
+ */
+function softClipCurve(): Float32Array<ArrayBuffer> {
+  const n = 2048;
+  const curve = new Float32Array(n);
+  const knee = 0.9;
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    const a = Math.abs(x);
+    const y = a <= knee ? a : knee + (1 - knee) * Math.tanh((a - knee) / (1 - knee));
+    curve[i] = Math.sign(x) * y;
   }
   return curve;
 }
@@ -85,13 +107,21 @@ export function createGraph(ctx: BaseAudioContext, destination: AudioNode): Mixe
   delay.connect(delayFeedback).connect(delay);
   delay.connect(delayReturn).connect(master);
 
-  master.connect(limiter).connect(analyser).connect(destination);
+  const ceiling = ctx.createWaveShaper();
+  ceiling.curve = softClipCurve();
+  // Not oversampled on purpose: the resampling filters ring, and ringing on the
+  // last stage puts samples back above 1.0 — exactly what this node exists to
+  // prevent. The knee is gentle enough that aliasing isn't the bigger problem.
+  ceiling.oversample = 'none';
+
+  master.connect(limiter).connect(ceiling).connect(analyser).connect(destination);
 
   return {
     ctx,
     tracks: new Map(),
     master,
     limiter,
+    ceiling,
     analyser,
     reverb,
     reverbReturn,
