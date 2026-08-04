@@ -1,0 +1,158 @@
+import { useEffect, useState } from 'react';
+import { engine } from './audio/engine';
+import { ChopView } from './components/ChopView';
+import { ExportDialog } from './components/ExportDialog';
+import { MixView } from './components/MixView';
+import { SequenceView } from './components/SequenceView';
+import { Shortcuts } from './components/Shortcuts';
+import { SongView } from './components/SongView';
+import { SourceLibrary } from './components/SourceLibrary';
+import { TopBar } from './components/TopBar';
+import { TrackStrip } from './components/TrackStrip';
+import { patternOf, useStore, type View } from './store/useStore';
+
+const VIEW_ORDER: View[] = ['chop', 'sequence', 'song', 'mix'];
+
+export default function App() {
+  const view = useStore((s) => s.view);
+  const toast = useStore((s) => s.toast);
+  const [showExport, setShowExport] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  // Keep the engine's copy of the project in step with the store.
+  useEffect(() => {
+    engine.update(useStore.getState().project);
+    return useStore.subscribe((s, prev) => {
+      if (s.project !== prev.project) engine.update(s.project);
+    });
+  }, []);
+
+  useEffect(() => engine.subscribe({ onStateChange: (p) => useStore.setState({ playing: p }) }), []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => useStore.getState().notify(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
+        return;
+      }
+      const store = useStore.getState();
+      const { project, selectedSteps } = store;
+      const track =
+        project.tracks.find((t) => t.id === store.selectedTrackId) ?? project.tracks[0] ?? null;
+      const pattern = patternOf(project, track);
+      const mod = e.metaKey || e.ctrlKey;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (store.playing) {
+          engine.stop();
+        } else {
+          void engine.start(project, store.playMode, 0);
+        }
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        e.shiftKey ? store.redo() : store.undo();
+        return;
+      }
+      if (e.key === '[' || e.key === ']') {
+        const i = VIEW_ORDER.indexOf(store.view);
+        const next = VIEW_ORDER[(i + (e.key === ']' ? 1 : VIEW_ORDER.length - 1)) % VIEW_ORDER.length];
+        store.setUi({ view: next });
+        return;
+      }
+      if (/^[1-8]$/.test(e.key)) {
+        const t = project.tracks[Number(e.key) - 1];
+        if (t) store.setUi({ selectedTrackId: t.id, selectedSteps: [] });
+        return;
+      }
+      if (!pattern || !selectedSteps.length) return;
+
+      const steps = pattern.steps;
+      const idx = steps.findIndex((s) => s.id === selectedSteps[0]);
+      const first = steps[idx];
+      if (!first) return;
+
+      switch (e.key.toLowerCase()) {
+        case 'r':
+          store.updateSteps(pattern.id, selectedSteps, { reverse: !first.reverse });
+          break;
+        case 'm':
+          store.updateSteps(pattern.id, selectedSteps, { mute: !first.mute });
+          break;
+        case 'x':
+          store.updateSteps(pattern.id, selectedSteps, { slice: -1 });
+          break;
+        case 'd':
+          store.duplicateStep(pattern.id, idx);
+          break;
+        case 'backspace':
+        case 'delete':
+          e.preventDefault();
+          store.deleteStep(pattern.id, idx);
+          store.setUi({ selectedSteps: [] });
+          break;
+        case 'arrowleft':
+          e.preventDefault();
+          store.moveStep(pattern.id, idx, idx - 1);
+          break;
+        case 'arrowright':
+          e.preventDefault();
+          store.moveStep(pattern.id, idx, idx + 1);
+          break;
+        case 'arrowup':
+          e.preventDefault();
+          if (e.shiftKey) {
+            store.updateSteps(pattern.id, selectedSteps, { pitch: first.pitch + 1 });
+          } else {
+            store.updateSteps(pattern.id, selectedSteps, { slice: first.slice + 1 });
+          }
+          break;
+        case 'arrowdown':
+          e.preventDefault();
+          if (e.shiftKey) {
+            store.updateSteps(pattern.id, selectedSteps, { pitch: first.pitch - 1 });
+          } else {
+            store.updateSteps(pattern.id, selectedSteps, { slice: Math.max(-1, first.slice - 1) });
+          }
+          break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <div className="flex h-full flex-col bg-ink-950">
+      <TopBar onExport={() => setShowExport(true)} onShortcuts={() => setShowShortcuts(true)} />
+
+      <div className="flex min-h-0 flex-1">
+        <SourceLibrary />
+        <main className="min-w-0 flex-1 overflow-hidden">
+          {view === 'chop' && <ChopView />}
+          {view === 'sequence' && <SequenceView />}
+          {view === 'song' && <SongView />}
+          {view === 'mix' && <MixView />}
+        </main>
+      </div>
+
+      <TrackStrip />
+
+      {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
+      {showShortcuts && <Shortcuts onClose={() => setShowShortcuts(false)} />}
+
+      {toast && (
+        <div className="rise pointer-events-none fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-acid-500/40 bg-ink-850/95 px-3.5 py-2 text-[11px] text-acid-400 shadow-lg backdrop-blur">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
