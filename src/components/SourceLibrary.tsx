@@ -1,9 +1,9 @@
 import clsx from 'clsx';
-import { FileAudio, Loader2, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ChevronDown, FileAudio, Loader2, Sparkles, Trash2, Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { importAudioFile, registerBuffer } from '../audio/decode';
 import { sliceCount } from '../audio/slice';
-import { makeDemoLoop } from '../lib/demo';
+import { DEMO_KITS, renderKit, type DemoKit } from '../lib/demo';
 import { useStore } from '../store/useStore';
 import type { SourceMeta } from '../types';
 
@@ -21,6 +21,7 @@ export function SourceLibrary() {
 
   const [loading, setLoading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [showKits, setShowKits] = useState(project.sources.length === 0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   /**
@@ -60,11 +61,15 @@ export function SourceLibrary() {
     [notify, place],
   );
 
-  const loadDemo = useCallback(() => {
-    const bpb = useStore.getState().project.beatsPerBar;
-    const { meta } = registerBuffer(makeDemoLoop(120, 2, bpb), 'Demo break', bpb);
-    place(meta);
-  }, [place]);
+  /** Kits are generated, so their tempo is known exactly — no need to detect it. */
+  const loadKit = useCallback(
+    (kit: DemoKit) => {
+      const bpb = useStore.getState().project.beatsPerBar;
+      const { meta } = registerBuffer(renderKit(kit), kit.name, bpb, { bpm: kit.bpm });
+      place(meta);
+    },
+    [place],
+  );
 
   return (
     <div
@@ -104,17 +109,46 @@ export function SourceLibrary() {
         }}
       />
 
-      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
-        {project.sources.length === 0 && (
-          <div className="mt-6 px-1 text-center">
-            <p className="text-[11px] leading-relaxed text-ink-500">
-              Drop a WAV or MP3 here. WavChop detects the tempo, finds the downbeat and chops it to
-              the grid.
-            </p>
-            <button className="btn mx-auto mt-3" onClick={loadDemo}>
-              <Sparkles size={12} /> Load a demo break
+      <button
+        className={clsx('btn justify-center', showKits && 'btn-active')}
+        onClick={() => setShowKits((v) => !v)}
+      >
+        <Sparkles size={12} />
+        Breaks library
+        <ChevronDown
+          size={12}
+          className={clsx('ml-auto transition-transform', showKits && 'rotate-180')}
+        />
+      </button>
+
+      {showKits && (
+        <div className="rise max-h-64 space-y-1 overflow-y-auto rounded-lg border border-ink-700 bg-ink-850 p-1">
+          {DEMO_KITS.map((kit) => (
+            <button
+              key={kit.id}
+              onClick={() => loadKit(kit)}
+              className="group w-full rounded-md px-2 py-1.5 text-left transition-colors hover:bg-acid-500/10"
+            >
+              <div className="flex items-baseline gap-1.5">
+                <span className="flex-1 truncate text-[11px] font-medium group-hover:text-acid-400">
+                  {kit.name}
+                </span>
+                <span className="mono text-[9px] text-ink-400">{kit.bpm}</span>
+              </div>
+              <div className="truncate text-[9px] leading-tight text-ink-500">
+                {kit.description}
+              </div>
             </button>
-          </div>
+          ))}
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
+        {project.sources.length === 0 && !showKits && (
+          <p className="mt-6 px-1 text-center text-[11px] leading-relaxed text-ink-500">
+            Drop a WAV or MP3 here. WavChop detects the tempo, finds the downbeat and chops it to
+            the grid — or pick something from the breaks library above.
+          </p>
         )}
         {project.sources.map((src) => {
           const active = src.id === selectedSourceId;

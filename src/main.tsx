@@ -5,7 +5,7 @@ import { detectTempo, onsetEnvelope, toMono } from './audio/analysis';
 import { registerBuffer } from './audio/decode';
 import { engine } from './audio/engine';
 import { renderProject } from './audio/render';
-import { makeDemoLoop } from './lib/demo';
+import { DEMO_KITS, makeDemoLoop, renderKit } from './lib/demo';
 import { useStore } from './store/useStore';
 import './index.css';
 
@@ -17,6 +17,8 @@ if (import.meta.env.DEV) {
     registerBuffer,
     renderProject,
     makeDemoLoop,
+    renderKit,
+    DEMO_KITS,
     analyse: { toMono, onsetEnvelope, detectTempo },
   };
 }

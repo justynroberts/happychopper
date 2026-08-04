@@ -109,9 +109,11 @@ Never pre-fill `clips` when creating scenes or tracks; an absent key is meaningf
 ## Testing the audio path
 
 `src/main.tsx` exposes `window.__wavchop` in dev only (`useStore`, `engine`,
-`registerBuffer`, `renderProject`, `makeDemoLoop`, `analyse`). `lib/demo.ts`
-synthesises a drum loop at any tempo, so the whole chain — detection, chop, warp,
-sequence, offline render — can be exercised from the console without a fixture file:
+`registerBuffer`, `renderProject`, `makeDemoLoop`, `renderKit`, `DEMO_KITS`,
+`analyse`). `lib/demo.ts` synthesises drum breaks from scratch — a small voice set
+plus patterns written as one velocity string per drum lane at sixteenth
+resolution — so the whole chain (detection, chop, warp, sequence, offline render)
+can be exercised from the console without shipping a single sample:
 
 ```js
 const { makeDemoLoop, analyse, registerBuffer, renderProject, useStore } = window.__wavchop;
@@ -121,7 +123,18 @@ analyse.detectTempo(analyse.onsetEnvelope(analyse.toMono(buf), buf.sampleRate),
 ```
 
 Verify tempo changes against several tempos and bar counts — a change that fixes one
-tempo frequently breaks another octave.
+tempo frequently breaks another octave. `DEMO_KITS` is the wider regression set; the
+detector should land on all eight kits' declared BPM:
+
+```js
+DEMO_KITS.map(k => { const b = renderKit(k);
+  const t = analyse.detectTempo(analyse.onsetEnvelope(analyse.toMono(b), b.sampleRate),
+                                { beatsPerBar: 4, duration: b.duration });
+  return [k.name, k.bpm, Math.round(t.bpm * 10) / 10]; });
+```
+
+Note the kits themselves are imported with their BPM passed in explicitly — they are
+generated, so guessing would be theatre. Detection only runs on real imports.
 
 ## UI conventions
 

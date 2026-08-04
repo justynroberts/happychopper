@@ -13,7 +13,9 @@ npm install
 npm run dev     # http://localhost:5921
 ```
 
-No audio to hand? Hit **Load a demo break** in the left rail.
+No audio to hand? Open **Breaks library** in the left rail — eight synthesised breaks
+covering boom bap, jungle, house, trap, funk, half-time, big beat and disco, from 82 to
+172 BPM. Load several onto different tracks and start swapping patterns between them.
 
 ## What it does
 
