@@ -226,8 +226,63 @@ export function syncReverb(graph: MixerGraph, master: MasterSettings): void {
   graph.reverb.buffer = makeImpulse(graph.ctx, master.reverbSize, master.reverbDecay);
 }
 
+/** Track ids that own graph nodes without appearing in the project. */
+const RESERVED_TRACK_IDS = new Set(['__preview']);
+
+/**
+ * Fades a removed track out before unwiring it.
+ *
+ * Voices are scheduled up to a lookahead window ahead of the playhead, so a
+ * track deleted mid-bar usually has notes already committed to it. Ripping the
+ * nodes out from under them cuts those dead, which clicks; a short ramp lets
+ * them land.
+ */
+function releaseTrackNodes(ctx: BaseAudioContext, nodes: TrackNodes): void {
+  const kill = () => {
+    for (const node of [
+      nodes.input,
+      nodes.filter,
+      nodes.shaper,
+      nodes.shaperMix,
+      nodes.dryMix,
+      nodes.panner,
+      nodes.volume,
+      nodes.reverbSend,
+      nodes.delaySend,
+      nodes.analyser,
+    ]) {
+      try {
+        node.disconnect();
+      } catch {
+        /* already detached */
+      }
+    }
+  };
+
+  // Offline renders build a fresh graph per bounce and never reach this with a
+  // stale track, but if they did, a timer would never fire in render time.
+  if (typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext) {
+    kill();
+    return;
+  }
+  nodes.volume.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+  setTimeout(kill, 300);
+}
+
 export function syncGraph(graph: MixerGraph, project: Project, audibleFor: (t: Track) => boolean): void {
   for (const track of project.tracks) syncTrack(graph, track, audibleFor(track));
+
+  // Drop nodes for tracks that no longer exist. They're silent once nothing
+  // routes to them, but they stay wired to the master bus holding whatever
+  // gain they had, and they accumulate for the life of the session.
+  const live = new Set(project.tracks.map((t) => t.id));
+  for (const [id, nodes] of graph.tracks) {
+    if (live.has(id) || RESERVED_TRACK_IDS.has(id)) continue;
+    // Remove from the map first so a second sync doesn't tear it down twice.
+    graph.tracks.delete(id);
+    releaseTrackNodes(graph.ctx, nodes);
+  }
+
   syncMaster(graph, project.master, project.bpm);
   syncReverb(graph, project.master);
 }

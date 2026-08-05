@@ -176,6 +176,29 @@ a loop starting on a kick loses its most important onset, because spectral flux 
 nothing to difference the first frame against. `OnsetEnvelope.origin` converts frame
 indices back to real time and must be applied everywhere frames become seconds.
 
+### Deleting and clearing tracks
+
+Three things have to happen together, and missing any one of them produces the
+symptom "it goes weird":
+
+1. **Selection must follow.** `selectedTrackId` pointing at a deleted track is the
+   worst state to be in — `TrackStrip` highlights nothing while `SequenceView`
+   silently falls back to `tracks[0]`, so edits land on a track you aren't looking
+   at. `removeTrack` moves the selection to whatever took the deleted track's index.
+2. **Stale step ids must go.** `selectedSteps` holds ids, and patterns outlive the
+   tracks that used them, so a leftover selection can reappear on another track
+   that happens to share the pattern. Cleared on removal, and on `clearTrack` only
+   when the cleared track is the selected one — clearing track 3 shouldn't wipe
+   your selection on track 1.
+3. **Graph nodes must be released.** `syncGraph` prunes `graph.tracks` entries with
+   no matching project track. They're silent once nothing routes to them but stay
+   wired to the master bus for the life of the session. Teardown ramps the volume
+   down and disconnects on a timer, because voices are scheduled a lookahead window
+   ahead and a track deleted mid-bar has notes already committed to it.
+
+Neither operation deletes patterns or sources — both live in shared pools that
+scenes and other tracks reference.
+
 ### Scenes and clips
 
 A scene's `clips` map has three states, and the distinction matters:

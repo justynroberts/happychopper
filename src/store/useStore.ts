@@ -406,12 +406,24 @@ export const useStore = create<StoreState>((setState, getState) => {
         p.tracks.push(t);
       }),
 
-    removeTrack: (id) =>
+    removeTrack: (id) => {
+      const { project, selectedTrackId } = getState();
+      if (project.tracks.length <= 1) return;
+      const index = project.tracks.findIndex((t) => t.id === id);
       mutate((p) => {
-        if (p.tracks.length <= 1) return;
         p.tracks = p.tracks.filter((t) => t.id !== id);
         for (const sc of p.scenes) delete sc.clips[id];
-      }),
+      });
+      // Leaving the selection pointing at a track that no longer exists is the
+      // worst outcome: the strip highlights nothing while the sequencer quietly
+      // falls back to the first track, so edits land somewhere you aren't
+      // looking. Move to the track that took its place.
+      if (selectedTrackId === id) {
+        const tracks = getState().project.tracks;
+        const next = tracks[Math.min(index, tracks.length - 1)];
+        setState({ selectedTrackId: next?.id ?? null, selectedSteps: [] });
+      }
+    },
 
     clearTrack: (id) => {
       mutate((p) => {
@@ -422,7 +434,8 @@ export const useStore = create<StoreState>((setState, getState) => {
         Object.assign(t, blankTrack(), { id: t.id, name: t.name, color: t.color });
         for (const sc of p.scenes) delete sc.clips[id];
       });
-      setState({ selectedSteps: [] });
+      // Only drop the step selection if it belonged to the track being cleared.
+      if (getState().selectedTrackId === id) setState({ selectedSteps: [] });
     },
 
     clearAllTracks: () => {
