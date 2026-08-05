@@ -4,7 +4,9 @@ import App from './App';
 import { detectTempo, onsetEnvelope, toMono } from './audio/analysis';
 import { registerBuffer } from './audio/decode';
 import { engine } from './audio/engine';
+import { extractLoop, findLoopCandidates } from './audio/loops';
 import { renderProject } from './audio/render';
+import { analyseTrack } from './audio/trackAnalysis';
 import { DEMO_KITS, makeDemoLoop, renderKit } from './lib/demo';
 import { useStore } from './store/useStore';
 import './index.css';
@@ -19,6 +21,9 @@ if (import.meta.env.DEV) {
     makeDemoLoop,
     renderKit,
     DEMO_KITS,
+    analyseTrack,
+    findLoopCandidates,
+    extractLoop,
     analyse: { toMono, onsetEnvelope, detectTempo },
   };
 }

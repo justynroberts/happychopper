@@ -1,5 +1,13 @@
 import clsx from 'clsx';
-import { ChevronDown, FileAudio, Loader2, Sparkles, Trash2, Upload } from 'lucide-react';
+import {
+  ChevronDown,
+  FileAudio,
+  Loader2,
+  Scissors,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { importAudioFile, registerBuffer } from '../audio/decode';
 import { sliceCount } from '../audio/slice';
@@ -8,15 +16,12 @@ import { useStore } from '../store/useStore';
 import type { SourceMeta } from '../types';
 
 /** Left rail: import, list, and select loops. Drop files anywhere on it. */
-export function SourceLibrary() {
+export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
   const project = useStore((s) => s.project);
   const selectedSourceId = useStore((s) => s.selectedSourceId);
   const setUi = useStore((s) => s.setUi);
-  const addSource = useStore((s) => s.addSource);
+  const importSource = useStore((s) => s.importSource);
   const removeSource = useStore((s) => s.removeSource);
-  const assignSource = useStore((s) => s.assignSource);
-  const patternFromSource = useStore((s) => s.patternFromSource);
-  const assignPattern = useStore((s) => s.assignPattern);
   const notify = useStore((s) => s.notify);
 
   const [loading, setLoading] = useState(false);
@@ -30,17 +35,10 @@ export function SourceLibrary() {
    */
   const place = useCallback(
     (meta: SourceMeta) => {
-      addSource(meta);
-      const empty = useStore.getState().project.tracks.find((t) => !t.sourceId);
-      if (empty) {
-        assignSource(empty.id, meta.id);
-        const pid = patternFromSource(meta.id, meta.name);
-        if (pid) assignPattern(empty.id, pid);
-        setUi({ selectedTrackId: empty.id });
-      }
+      importSource(meta, true);
       notify(`${meta.name} · ${meta.bpm.toFixed(1)} BPM detected`);
     },
-    [addSource, assignPattern, assignSource, notify, patternFromSource, setUi],
+    [importSource, notify],
   );
 
   const ingest = useCallback(
@@ -108,6 +106,11 @@ export function SourceLibrary() {
           e.target.value = '';
         }}
       />
+
+      <button className="btn justify-center" onClick={onFindLoops}>
+        <Scissors size={12} />
+        Find loops in a track
+      </button>
 
       <button
         className={clsx('btn justify-center', showKits && 'btn-active')}

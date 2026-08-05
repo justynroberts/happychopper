@@ -41,6 +41,12 @@ interface StoreState extends UiState {
 
   // --- sources
   addSource: (meta: SourceMeta) => void;
+  /**
+   * Adds a loop and, when `assign` is set, drops it on the first free track
+   * with a 1:1 pattern — so an import makes a sound instead of leaving you
+   * looking at an empty grid.
+   */
+  importSource: (meta: SourceMeta, assign?: boolean) => void;
   updateSource: (id: string, patch: Partial<SourceMeta>) => void;
   removeSource: (id: string) => void;
   rechop: (id: string) => void;
@@ -164,6 +170,18 @@ export const useStore = create<StoreState>((setState, getState) => {
         }
       });
       setState({ selectedSourceId: meta.id });
+    },
+
+    importSource: (meta, assign = true) => {
+      getState().addSource(meta);
+      if (!assign) return;
+      const state = getState();
+      const empty = state.project.tracks.find((t) => !t.sourceId);
+      if (!empty) return;
+      state.assignSource(empty.id, meta.id);
+      const pid = getState().patternFromSource(meta.id, meta.name);
+      if (pid) getState().assignPattern(empty.id, pid);
+      setState({ selectedTrackId: empty.id });
     },
 
     updateSource: (id, patch) => {

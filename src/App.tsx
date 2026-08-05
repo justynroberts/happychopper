@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { engine } from './audio/engine';
 import { ChopView } from './components/ChopView';
 import { ExportDialog } from './components/ExportDialog';
+import { LoopFinder } from './components/LoopFinder';
 import { MixView } from './components/MixView';
 import { SequenceView } from './components/SequenceView';
 import { Shortcuts } from './components/Shortcuts';
@@ -18,6 +19,7 @@ export default function App() {
   const toast = useStore((s) => s.toast);
   const [showExport, setShowExport] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showFinder, setShowFinder] = useState(false);
 
   // Keep the engine's copy of the project in step with the store.
   useEffect(() => {
@@ -41,6 +43,9 @@ export default function App() {
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
         return;
       }
+      // A modal owns the keyboard while it is open — otherwise space would
+      // start the transport underneath the loop finder's own preview.
+      if (document.querySelector('[data-modal-open]')) return;
       const store = useStore.getState();
       const { project, selectedSteps } = store;
       const track =
@@ -134,7 +139,7 @@ export default function App() {
       <TopBar onExport={() => setShowExport(true)} onShortcuts={() => setShowShortcuts(true)} />
 
       <div className="flex min-h-0 flex-1">
-        <SourceLibrary />
+        <SourceLibrary onFindLoops={() => setShowFinder(true)} />
         <main className="min-w-0 flex-1 overflow-hidden">
           {view === 'chop' && <ChopView />}
           {view === 'sequence' && <SequenceView />}
@@ -145,6 +150,7 @@ export default function App() {
 
       <TrackStrip />
 
+      {showFinder && <LoopFinder onClose={() => setShowFinder(false)} />}
       {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
       {showShortcuts && <Shortcuts onClose={() => setShowShortcuts(false)} />}
 

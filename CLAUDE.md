@@ -76,7 +76,51 @@ Set per track. They decide how a slice is made to fit its step:
 WSOLA and pitch-shift live in `src/audio/warp.ts` and operate on raw
 `Float32Array` channel data, never on nodes.
 
-### Tempo detection
+### Two tempo paths, and why they differ
+
+**Loops** (`detectTempo`, `src/audio/analysis.ts`) — a few seconds of audio, so
+autocorrelation plus priors is enough.
+
+**Whole tracks** (`lockTempo`) — a different problem, solved differently, because
+autocorrelation reliably finds *a* pulse and routinely picks the wrong multiple of
+it. Three things make it work, and all three are load-bearing:
+
+1. **Geometric mean, short window.** `gridScore` averages onset strength at grid
+   points in the log domain. An arithmetic mean cannot tell 128 BPM from 102.4 on
+   sixteenth-note material — a grid four fifths too slow still lands on the
+   sixteenth grid forever, it just cycles through positions. The geometric mean
+   punishes a grid that sometimes lands on nothing, which is exactly what a wrong
+   ratio does. It's also very sensitive to tempo error, so candidate ratios are
+   judged on a 30-second window where drift can't accumulate.
+2. **Hierarchical refinement, arithmetic.** `refineTempo` starts on 20 seconds with
+   a ±3% span, then triples the window and shrinks the span to twice the previous
+   step size, until the window is the whole file. The score surface gets sharper
+   the more beats it covers — a peak 0.01% wide over four minutes — so one flat
+   sweep would step straight over it. This is what gets the error down to
+   ~0.001 BPM, which is what keeps a bar grid aligned across a five-minute track.
+3. **Phase oversampled 4× per frame.** Onsets are only a few frames wide; a
+   one-frame phase grid makes a correct tempo score like a wrong one.
+
+`OnsetEnvelope.low` is a second envelope from bins under 200 Hz, used only to pick
+which beat of the bar is the downbeat. Snares generate more spectral flux than
+kicks, so choosing the "accented" beat from the full-band envelope finds the
+backbeat every time.
+
+Expect the octave to be wrong sometimes on genuinely ambiguous material (a 174 BPM
+break reads as 87). The grid spacing is still coherent, and ×2/÷2 is in the UI.
+
+`findLoopCandidates` (`src/audio/loops.ts`) answers "is this a good four-bar loop?"
+as "does this four bars repeat?" — the primary signal is correlation between a
+bar-aligned window and the window straight after it. Suggestions are then spaced at
+least eight bars apart, because eight variations on the same passage is not a list
+of suggestions.
+
+Analysis runs in `trackAnalysis.worker.ts`; a five-minute file is tens of thousands
+of FFTs and would freeze the page on the main thread. Audio is downmixed and
+decimated to 22 kHz first (`monoForAnalysis`) — onset detection doesn't need
+bandwidth, and a 96 kHz decode makes four times the frames it needs.
+
+### The loop prior in `detectTempo`
 
 `analysis.ts` runs spectral flux → biased autocorrelation → comb filter, then
 weights each candidate by two priors:

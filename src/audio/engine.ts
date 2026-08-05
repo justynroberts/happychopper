@@ -33,6 +33,10 @@ class Engine {
   private playing = false;
   private listeners = new Set<EngineListener>();
   private metroTick = -1;
+  private previewSource: AudioBufferSourceNode | null = null;
+  private previewGain: GainNode | null = null;
+  private previewStart = 0;
+  private previewDuration = 0;
 
   ensureGraph(): MixerGraph {
     if (!this.graph) {
@@ -189,6 +193,52 @@ class Engine {
       trackId: ev.trackId ?? '__preview',
       time: ctx.currentTime + 0.01,
     } as VoiceEvent);
+  }
+
+  /**
+   * Loops a raw buffer straight to the master bus, outside the transport.
+   * Used by the loop finder to audition a candidate before importing it.
+   */
+  async startPreviewLoop(buffer: AudioBuffer, gain = 0.9): Promise<void> {
+    await resumeAudio();
+    this.stopPreviewLoop();
+    const ctx = audioCtx();
+    const graph = this.ensureGraph();
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const g = ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(graph.master);
+    src.start();
+    this.previewSource = src;
+    this.previewGain = g;
+    this.previewStart = ctx.currentTime;
+    this.previewDuration = buffer.duration;
+  }
+
+  stopPreviewLoop(): void {
+    if (!this.previewSource) return;
+    try {
+      this.previewSource.stop();
+      this.previewSource.disconnect();
+      this.previewGain?.disconnect();
+    } catch {
+      /* already stopped */
+    }
+    this.previewSource = null;
+    this.previewGain = null;
+  }
+
+  get previewLooping(): boolean {
+    return this.previewSource !== null;
+  }
+
+  /** Position within the previewing loop, 0..1. */
+  previewPhase(): number {
+    if (!this.previewSource || this.previewDuration <= 0) return 0;
+    const elapsed = audioCtx().currentTime - this.previewStart;
+    return (elapsed % this.previewDuration) / this.previewDuration;
   }
 
   masterAnalyser(): AnalyserNode {

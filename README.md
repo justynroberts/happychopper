@@ -19,6 +19,12 @@ covering boom bap, jungle, house, trap, funk, half-time, big beat and disco, fro
 
 ## What it does
 
+**Find loops in a track** — Load a whole song and WavChop locks a bar grid across
+the entire thing, then ranks every bar-aligned window by how strongly it repeats.
+Pick 1, 2, 4, 8 or 16 bars, walk the selection a bar at a time, preview it looping,
+and send it to the library — or take all eight suggestions in one go. Analysis runs
+in a worker with a progress bar, so a five-minute file doesn't lock the page.
+
 **Chop** — Import WAV, MP3, FLAC, OGG or M4A. Tempo detection, downbeat detection and
 transient detection run on import. Set the grid from quarter notes down to 1/64 and
 triplets, snap the cuts to transients when the source drifts, nudge the downbeat by the
@@ -64,10 +70,16 @@ self-contained `.wavchop` file with the audio embedded.
 
 ## Notes
 
-Tempo detection assumes you are loading a loop — it weights candidates by how cleanly
-they divide the file into whole bars, which is what lets it tell a beat from a
-1.5-beat lag. It still guesses the wrong octave occasionally on ambiguous material, so
-×2, ÷2, tap tempo and re-detect all sit next to the BPM field.
+Loop import and track import use different tempo detectors, because they're different
+problems. For a short loop, WavChop weights candidates by how cleanly they divide the
+file into whole bars — that's what tells a beat from a 1.5-beat lag. For a whole track
+it scores candidate tempi by how consistently a beat grid lands on onsets, refining
+over a widening window until the error is around a thousandth of a BPM, which is what
+keeps the grid aligned across five minutes.
+
+Both still guess the wrong octave occasionally on genuinely ambiguous material — a
+174 BPM break is a defensible 87. The spacing is right either way, and ×2, ÷2, tap
+tempo and re-detect all sit next to the BPM field.
 
 Stereo is preserved throughout; the WSOLA similarity search runs on a mono sum and
 applies the same offsets to both channels, so the image stays intact.
