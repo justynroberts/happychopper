@@ -66,6 +66,12 @@ interface StoreState extends UiState {
   deleteStep: (patternId: string, index: number) => void;
   insertRest: (patternId: string, index: number) => void;
   setPatternLength: (patternId: string, length: number) => void;
+  /**
+   * Rewrites the whole slice order from a list (-1 = rest). Existing steps keep
+   * their per-step settings by position, so retyping the order doesn't wipe
+   * gates, pitches and retriggers you already dialled in.
+   */
+  setPatternOrder: (patternId: string, slices: number[]) => void;
 
   // --- pattern transforms
   transform: (patternId: string, op: TransformOp, arg?: number) => void;
@@ -76,6 +82,9 @@ interface StoreState extends UiState {
   assignPattern: (trackId: string, patternId: string | null) => void;
   addTrack: () => void;
   removeTrack: (id: string) => void;
+  /** Empties a track back to defaults, keeping its name and colour. */
+  clearTrack: (id: string) => void;
+  clearAllTracks: () => void;
 
   // --- scenes
   addScene: () => void;
@@ -107,6 +116,25 @@ export type TransformOp =
   | 'thin';
 
 const HISTORY_LIMIT = 100;
+
+/** Everything a track forgets when you clear it. */
+function blankTrack(): Omit<Track, 'id' | 'name' | 'color'> {
+  return {
+    sourceId: null,
+    patternId: null,
+    volume: 0.85,
+    pan: 0,
+    mute: false,
+    solo: false,
+    warp: 'stretch',
+    pitch: 0,
+    filter: 'off',
+    cutoff: 12000,
+    resonance: 1,
+    drive: 0,
+    sends: { reverb: 0, delay: 0 },
+  };
+}
 
 function clone(p: Project): Project {
   return structuredClone(p);
@@ -322,6 +350,20 @@ export const useStore = create<StoreState>((setState, getState) => {
         pat.length = next;
       }),
 
+    setPatternOrder: (patternId, slices) =>
+      mutate((p) => {
+        const pat = p.patterns.find((x) => x.id === patternId);
+        if (!pat || !slices.length) return;
+        const next = slices.slice(0, 256).map((slice, i) => {
+          const existing = pat.steps[i];
+          return existing
+            ? { ...existing, slice }
+            : { ...makeStep(slice), ...structuredClone(pat.steps[i % pat.steps.length] ?? {}), id: uid('st'), slice };
+        });
+        pat.steps = next;
+        pat.length = next.length;
+      }),
+
     transform: (patternId, op, arg) =>
       mutate((p) => {
         const pat = p.patterns.find((x) => x.id === patternId);
@@ -370,6 +412,28 @@ export const useStore = create<StoreState>((setState, getState) => {
         p.tracks = p.tracks.filter((t) => t.id !== id);
         for (const sc of p.scenes) delete sc.clips[id];
       }),
+
+    clearTrack: (id) => {
+      mutate((p) => {
+        const t = p.tracks.find((x) => x.id === id);
+        if (!t) return;
+        // Patterns live in a shared pool and may be used by other tracks or
+        // scenes, so clearing unassigns rather than deletes.
+        Object.assign(t, blankTrack(), { id: t.id, name: t.name, color: t.color });
+        for (const sc of p.scenes) delete sc.clips[id];
+      });
+      setState({ selectedSteps: [] });
+    },
+
+    clearAllTracks: () => {
+      mutate((p) => {
+        for (const t of p.tracks) {
+          Object.assign(t, blankTrack(), { id: t.id, name: t.name, color: t.color });
+        }
+        for (const sc of p.scenes) sc.clips = {};
+      });
+      setState({ selectedSteps: [] });
+    },
 
     // ----------------------------------------------------------------- scenes
     addScene: () =>

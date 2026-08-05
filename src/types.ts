@@ -163,6 +163,16 @@ export interface VoiceEvent {
   buffer: AudioBuffer;
   offset: number;
   duration: number;
+  /**
+   * Crossfade in/out, seconds. A slice carries a few milliseconds of the audio
+   * that preceded it, and fades in across exactly that lead-in while the
+   * previous slice fades out across the same window. On a 1:1 chop the two
+   * regions hold identical audio and the linear fades sum back to unity, so
+   * the chop reconstructs the source; on a rearranged pattern they blend
+   * instead of clicking.
+   */
+  fadeIn: number;
+  fadeOut: number;
   playbackRate: number;
   gain: number;
   pan: number;

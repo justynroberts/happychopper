@@ -240,12 +240,17 @@ export function playVoice(graph: MixerGraph, ev: VoiceEvent): AudioBufferSourceN
   src.playbackRate.value = ev.playbackRate;
 
   const gain = ctx.createGain();
-  const attack = 0.002;
-  const release = Math.min(0.02, ev.duration * 0.4);
+  const end = ev.time + ev.duration;
+  // Linear, not equal-power: across a 1:1 chop the two sides of the crossfade
+  // hold the same audio, and a + (1 - a) is the only pair that sums back to
+  // the original. A minimum keeps the gain step itself from clicking.
+  const fadeIn = Math.max(0.0003, Math.min(ev.fadeIn, ev.duration * 0.5));
+  const fadeOut = Math.max(0.0003, Math.min(ev.fadeOut, ev.duration * 0.5));
+
   gain.gain.setValueAtTime(0, ev.time);
-  gain.gain.linearRampToValueAtTime(ev.gain, ev.time + attack);
-  gain.gain.setValueAtTime(ev.gain, Math.max(ev.time + attack, ev.time + ev.duration - release));
-  gain.gain.linearRampToValueAtTime(0, ev.time + ev.duration);
+  gain.gain.linearRampToValueAtTime(ev.gain, ev.time + fadeIn);
+  gain.gain.setValueAtTime(ev.gain, Math.max(ev.time + fadeIn, end - fadeOut));
+  gain.gain.linearRampToValueAtTime(0, end);
 
   const pan = ctx.createStereoPanner();
   pan.pan.value = ev.pan;
@@ -262,7 +267,7 @@ export function playVoice(graph: MixerGraph, ev: VoiceEvent): AudioBufferSourceN
   head.connect(gain).connect(pan).connect(trackNodes(graph, ev.trackId).input);
 
   src.start(ev.time, ev.offset);
-  src.stop(ev.time + ev.duration + 0.01);
+  src.stop(end + 0.005);
   src.onended = () => {
     try {
       pan.disconnect();

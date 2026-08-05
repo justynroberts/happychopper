@@ -138,19 +138,6 @@ export function reverseChannels(channels: Float32Array[]): Float32Array[] {
   });
 }
 
-/** Short in/out ramps so slice edges don't click. */
-export function applyEdgeFades(channels: Float32Array[], sampleRate: number, ms = 3): void {
-  const n = Math.min(Math.floor((ms / 1000) * sampleRate), Math.floor(channels[0].length / 2));
-  if (n <= 1) return;
-  for (const c of channels) {
-    for (let i = 0; i < n; i++) {
-      const g = i / n;
-      c[i] *= g;
-      c[c.length - 1 - i] *= g;
-    }
-  }
-}
-
 export function sliceChannels(
   buffer: AudioBuffer,
   startSec: number,

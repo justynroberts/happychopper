@@ -1,7 +1,6 @@
 import type { SourceMeta } from '../types';
 import { audioCtx } from './context';
 import {
-  applyEdgeFades,
   channelsToBuffer,
   pitchShift,
   reverseChannels,
@@ -23,8 +22,20 @@ export interface SampleEntry {
   peaks: Float32Array;
 }
 
+/** Crossfade window between consecutive slices, seconds. */
+export const SLICE_XFADE = 0.003;
+
+export interface SliceAudio {
+  buffer: AudioBuffer;
+  /**
+   * Seconds of lead-in at the head of `buffer`, taken from the audio before
+   * the slice. Playback starts this much early and fades in across it.
+   */
+  preroll: number;
+}
+
 const samples = new Map<string, SampleEntry>();
-const sliceCache = new Map<string, AudioBuffer>();
+const sliceCache = new Map<string, SliceAudio>();
 /** Cache entries are evicted wholesale when a source's chop grid changes. */
 const cacheKeysBySource = new Map<string, Set<string>>();
 
@@ -74,7 +85,7 @@ function keyFor(r: SliceRequest): string {
  * Anything that can be done cheaply at playback time (gain, pan, filter,
  * small rate changes) is left to the node graph instead.
  */
-export function getSliceBuffer(req: SliceRequest): AudioBuffer | null {
+export function getSliceBuffer(req: SliceRequest): SliceAudio | null {
   const entry = samples.get(req.source.id);
   if (!entry) return null;
   const edges = req.source.sliceEdges;
@@ -84,21 +95,34 @@ export function getSliceBuffer(req: SliceRequest): AudioBuffer | null {
   const hit = sliceCache.get(key);
   if (hit) return hit;
 
-  let ch = sliceChannels(entry.buffer, edges[req.slice], edges[req.slice + 1]);
-  if (req.reverse) ch = reverseChannels(ch);
-  if (Math.abs(req.stretch - 1) > 1e-3) ch = timeStretch(ch, req.stretch);
-  if (Math.abs(req.pitch) > 1e-3) ch = pitchShift(ch, req.pitch);
-  applyEdgeFades(ch, entry.buffer.sampleRate);
+  const startSec = edges[req.slice];
+  const endSec = edges[req.slice + 1];
+  // A reversed slice has no meaningful lead-in — its head is the original
+  // decay, so there is no transient to protect and nothing to reconstruct.
+  const pre = req.reverse ? 0 : Math.min(SLICE_XFADE, startSec);
 
-  const buf = channelsToBuffer(audioCtx(), ch, entry.buffer.sampleRate);
-  sliceCache.set(key, buf);
+  let ch = sliceChannels(entry.buffer, startSec - pre, endSec);
+  if (req.reverse) ch = reverseChannels(ch);
+  let preroll = pre;
+  if (Math.abs(req.stretch - 1) > 1e-3) {
+    ch = timeStretch(ch, req.stretch);
+    // WSOLA scales uniformly, lead-in included.
+    preroll = pre * req.stretch;
+  }
+  if (Math.abs(req.pitch) > 1e-3) ch = pitchShift(ch, req.pitch);
+
+  const audio: SliceAudio = {
+    buffer: channelsToBuffer(audioCtx(), ch, entry.buffer.sampleRate),
+    preroll,
+  };
+  sliceCache.set(key, audio);
   let set = cacheKeysBySource.get(req.source.id);
   if (!set) {
     set = new Set();
     cacheKeysBySource.set(req.source.id, set);
   }
   set.add(key);
-  return buf;
+  return audio;
 }
 
 export function cacheSize(): number {

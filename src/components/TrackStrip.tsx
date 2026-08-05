@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Disc3, Plus, Volume2 } from 'lucide-react';
+import { Disc3, Eraser, Plus, Trash2, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import { registerBuffer } from '../audio/decode';
 import { engine } from '../audio/engine';
@@ -81,6 +81,29 @@ export function TrackStrip() {
               >
                 S
               </button>
+              <button
+                className="btn btn-icon !px-1 !py-0.5"
+                title="Clear this track — unassigns its loop and pattern"
+                disabled={!track.sourceId && !track.patternId}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  store.clearTrack(track.id);
+                  store.notify(`${track.name} cleared`);
+                }}
+              >
+                <Eraser size={11} />
+              </button>
+              <button
+                className="btn btn-icon !px-1 !py-0.5"
+                title="Remove this track"
+                disabled={project.tracks.length <= 1}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  store.removeTrack(track.id);
+                }}
+              >
+                <Trash2 size={11} />
+              </button>
             </div>
 
             <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
@@ -138,13 +161,22 @@ export function TrackStrip() {
         );
       })}
 
-      <button
-        className="btn btn-icon self-stretch px-2"
-        title="Add track"
-        onClick={() => store.addTrack()}
-      >
-        <Plus size={14} />
-      </button>
+      <div className="flex flex-col gap-1">
+        <button className="btn btn-icon flex-1 px-2" title="Add track" onClick={() => store.addTrack()}>
+          <Plus size={14} />
+        </button>
+        <button
+          className="btn btn-icon flex-1 px-2"
+          title="Clear every track"
+          disabled={!project.tracks.some((t) => t.sourceId || t.patternId)}
+          onClick={() => {
+            store.clearAllTracks();
+            store.notify('All tracks cleared');
+          }}
+        >
+          <Eraser size={14} />
+        </button>
+      </div>
     </div>
   );
 }

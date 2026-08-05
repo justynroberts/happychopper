@@ -18,6 +18,7 @@ import { useBeat } from '../lib/hooks';
 import { makeLinearPattern } from '../store/defaults';
 import { patternOf, sourceOf, useStore, type TransformOp } from '../store/useStore';
 import type { Division } from '../types';
+import { OrderField } from './OrderField';
 import { PatternGrid } from './PatternGrid';
 import { StepInspector } from './StepInspector';
 import { Field, NumberField, Select } from './ui/Controls';
@@ -208,6 +209,11 @@ export function SequenceView() {
             </button>
           ))}
         </div>
+
+        <OrderField
+          pattern={pattern}
+          onApply={(slices) => store.setPatternOrder(pattern.id, slices)}
+        />
 
         {!source && (
           <p className="rounded-lg border border-amber-hot/30 bg-amber-hot/10 px-3 py-2 text-[11px] text-amber-hot">

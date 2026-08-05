@@ -1,23 +1,25 @@
 import { engine } from '../audio/engine';
-import { getSliceBuffer } from '../audio/registry';
+import { getSliceBuffer, SLICE_XFADE } from '../audio/registry';
 import type { SourceMeta, Step } from '../types';
 
 /** Plays a single slice through the preview bus, honouring step tweaks. */
 export function auditionSlice(source: SourceMeta, slice: number, step?: Step): void {
-  const buffer = getSliceBuffer({
+  const audio = getSliceBuffer({
     source,
     slice,
     reverse: step?.reverse ?? false,
     pitch: 0,
     stretch: 1,
   });
-  if (!buffer) return;
+  if (!audio) return;
   const semis = (step?.pitch ?? 0) + source.rootPitch;
   const rate = Math.pow(2, semis / 12) * (step?.rate ?? 1);
   engine.preview({
-    buffer,
+    buffer: audio.buffer,
     offset: 0,
-    duration: buffer.duration / rate,
+    duration: audio.buffer.duration / rate,
+    fadeIn: audio.preroll / rate,
+    fadeOut: SLICE_XFADE,
     playbackRate: rate,
     gain: (step?.gain ?? 1) * source.gain,
     pan: step?.pan ?? 0,

@@ -31,7 +31,9 @@ triplets, snap the cuts to transients when the source drifts, nudge the downbeat
 millisecond, and audition every slice from the pad bank.
 
 **Sequence** — The step grid is the heart of it. Drag steps to reorder, alt-drag to copy
-a slice onto another step, right-click to reverse, double-click to mute. Per step you
+a slice onto another step, right-click to reverse, double-click to mute. Or type the
+order out by hand in the order field — `1 1 5 - 3 3 8 2` — which round-trips with the
+grid, and set a step's slice number directly in the inspector. Per step you
 get gain, pan, pitch, gate, retrigger count with a decay/swell ramp, trigger
 probability, timing nudge, playback rate and a filter. Pattern-wide transforms cover
 flip, rotate, shuffle, reverse-all, reverse-alternate, reslice, humanise, stutter, thin,
@@ -45,8 +47,9 @@ track.
 tempo, tape-style repitch, hard slice, or off. Pitch shifting from -24 to +24 semitones
 per step, per track and per source.
 
-**Mix** — Four tracks (add more), each with filter, drive, pan, level, and sends to a
-shared reverb and a tempo-synced delay. Master bus has a limiter and metering.
+**Mix** — Four tracks (add more, clear one, clear them all, or remove a track), each
+with filter, drive, pan, level, and sends to a shared reverb and a tempo-synced delay.
+Master bus has a limiter and metering.
 
 **Arrange** — Scenes down the page, tracks across. Each cell follows the track, plays a
 specific pattern, or stays silent.

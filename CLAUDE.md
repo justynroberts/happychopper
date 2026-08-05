@@ -64,6 +64,42 @@ playback:  sequencer.ts (project + beat range → VoiceEvent[])
 live playback and offline bounce run the *same* code, so an export can't drift from
 what you heard. If you add a playback feature, add it there, not in `engine.ts`.
 
+### Slice crossfades — do not "simplify" this
+
+Each slice buffer carries `SLICE_XFADE` (3 ms) of the audio *before* it, reported
+as `SliceAudio.preroll`. The sequencer schedules the voice that much early and
+`playVoice` fades in across exactly that window while the previous slice fades out
+across the same window, **linearly**.
+
+Every part of that is load-bearing, and each was arrived at by breaking it:
+
+- **Lead-in, not a fade from silence.** Fading each slice up from zero eats the
+  transient. Measured: hits arrived 5.9 ms soft and late, and a 1:1 chop
+  correlated **−0.375** with its own source. That is what "jittery" was.
+- **Linear, not equal-power.** Across a 1:1 chop both sides of the crossfade hold
+  *identical* audio, and `a + (1 − a)` is the only pair that sums back to the
+  original. Equal-power would bump every boundary by 3 dB.
+- **Fixed length, not adaptive.** An earlier attempt scaled the fade by how loud
+  the signal was at the cut. Sustained material is loud at every cut, so it got
+  the maximum fade every time — a −2.3 dB notch at every sixteenth, an 8.5 Hz
+  ripple.
+- **Uniform slice lengths.** Another attempt snapped cuts to nearby quiet points.
+  That made slice *lengths* vary while grid spacing stayed fixed, so slices
+  overlapped by up to 2 ms of identical audio — audible as doubling.
+
+The regression test is reconstruction: a 1:1 chop at matching tempo must
+reproduce its source. Currently correlation 0.9998 on a sine (−34 dB residual),
+0.9994 on a saw bass, 0.935 on drums, with 1 sample of lag. If a change to slicing
+or the voice envelope moves those numbers, it is wrong.
+
+### Offline render latency
+
+`DynamicsCompressorNode` has ~6 ms of internal lookahead that the API doesn't
+expose. `renderProject` measures it (`measureGraphLatency` pushes an impulse
+through an identical graph), renders that much extra, and trims it off the front.
+Without it every bounce and export lands 6 ms late with its tail clipped, and
+bouncing twice drifts 12 ms.
+
 ### Warp modes
 
 Set per track. They decide how a slice is made to fit its step:

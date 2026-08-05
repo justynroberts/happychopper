@@ -1,5 +1,5 @@
 import type { Pattern, Project, Track, VoiceEvent } from '../types';
-import { getSample, getSliceBuffer } from './registry';
+import { getSample, getSliceBuffer, SLICE_XFADE } from './registry';
 
 /**
  * Turns project data into scheduled voices.
@@ -154,20 +154,26 @@ export function eventsForRange(project: Project, opts: RangeOptions): VoiceEvent
         stretch = Math.min(8, Math.max(0.125, stretch));
       }
 
-      const buffer = getSliceBuffer({
+      const audio = getSliceBuffer({
         source,
         slice: step.slice,
         reverse: step.reverse,
         pitch: 0,
         stretch,
       });
-      if (!buffer) continue;
+      if (!audio) continue;
+      const { buffer, preroll } = audio;
 
       const repeats = Math.max(1, Math.round(step.repeat));
       const subSec = slotSec / repeats;
       const soundSec = Math.max(0.01, subSec * step.gate);
+      // The lead-in is played before the step's own time, so it isn't part of
+      // the slice body.
+      const preSec = preroll / playbackRate;
+      const bodySec = Math.max(0.001, buffer.duration / playbackRate - preSec);
       // Never outlast the slice itself, and never overrun the step's gate.
-      const dur = Math.min(soundSec, buffer.duration / playbackRate);
+      const dur = Math.min(soundSec, bodySec);
+      const fadeOut = Math.min(SLICE_XFADE, dur * 0.5);
 
       for (let r = 0; r < repeats; r++) {
         const t = timeAtZero + (startBeat * spb) + r * subSec;
@@ -179,10 +185,13 @@ export function eventsForRange(project: Project, opts: RangeOptions): VoiceEvent
               : 1 + step.repeatRamp * (r / Math.max(1, repeats - 1));
         events.push({
           trackId: track.id,
-          time: t,
+          // Start early by the lead-in so the slice body still lands on the beat.
+          time: t - preSec,
           buffer,
           offset: 0,
-          duration: dur,
+          duration: preSec + dur,
+          fadeIn: preSec,
+          fadeOut,
           playbackRate,
           gain: step.gain * source.gain * Math.max(0, ramp),
           pan: step.pan,

@@ -1,4 +1,4 @@
-import { Copy, Repeat2, Scissors, Trash2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, Repeat2, Scissors, Trash2, VolumeX } from 'lucide-react';
 import { sliceCount } from '../audio/slice';
 import { useStore } from '../store/useStore';
 import type { FilterKind, Pattern, SourceMeta, Step } from '../types';
@@ -19,6 +19,7 @@ export function StepInspector({ pattern, source, color }: Props) {
   const duplicateStep = useStore((s) => s.duplicateStep);
   const deleteStep = useStore((s) => s.deleteStep);
   const insertRest = useStore((s) => s.insertRest);
+  const moveStep = useStore((s) => s.moveStep);
 
   const steps = pattern.steps.filter((s) => selected.includes(s.id));
   if (!steps.length) {
@@ -67,20 +68,51 @@ export function StepInspector({ pattern, source, color }: Props) {
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5">
-        <span className="label w-10">Slice</span>
-        <input
-          type="range"
-          className="flex-1"
-          min={-1}
-          max={maxSlice}
-          step={1}
-          value={common('slice')}
-          onChange={(e) => patch({ slice: parseInt(e.target.value, 10) })}
-        />
-        <span className="mono w-10 text-right text-[11px]">
-          {common('slice') < 0 ? 'rest' : common('slice') + 1}
-        </span>
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-1.5">
+          <span className="label w-10">Slice</span>
+          <input
+            type="range"
+            className="flex-1"
+            min={-1}
+            max={maxSlice}
+            step={1}
+            value={common('slice')}
+            onChange={(e) => patch({ slice: parseInt(e.target.value, 10) })}
+          />
+          {/* Typing a slice number beats dragging a slider to position 37. */}
+          <input
+            type="number"
+            className="field w-14 text-center"
+            min={0}
+            max={maxSlice + 1}
+            value={common('slice') < 0 ? '' : common('slice') + 1}
+            placeholder="—"
+            onChange={(e) => {
+              const v = parseInt(e.target.value, 10);
+              patch({ slice: Number.isFinite(v) ? Math.max(-1, Math.min(maxSlice, v - 1)) : -1 });
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+          />
+        </div>
+
+        <div className="flex items-center gap-1">
+          <span className="label w-10">Move</span>
+          <button
+            className="btn btn-icon flex-1 justify-center"
+            title="Move this step earlier"
+            onClick={() => moveStep(pattern.id, pattern.steps.indexOf(first), pattern.steps.indexOf(first) - 1)}
+          >
+            <ArrowLeft size={12} />
+          </button>
+          <button
+            className="btn btn-icon flex-1 justify-center"
+            title="Move this step later"
+            onClick={() => moveStep(pattern.id, pattern.steps.indexOf(first), pattern.steps.indexOf(first) + 1)}
+          >
+            <ArrowRight size={12} />
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1">

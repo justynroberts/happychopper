@@ -29,6 +29,49 @@ export interface RenderOptions {
   seed?: number;
 }
 
+const latencyCache = new Map<number, number>();
+
+/**
+ * Samples of delay the master chain adds.
+ *
+ * `DynamicsCompressorNode` has an internal lookahead — about 6 ms in Chrome —
+ * and it is not exposed anywhere in the API. Left uncompensated, every bounce
+ * and every export comes out that much late, with the tail clipped by the same
+ * amount; bounce a track twice and it has drifted 12 ms off its own grid.
+ *
+ * So measure it: push an impulse through an identical graph and see where it
+ * lands. Cheap, cached, and correct on whatever engine the browser ships.
+ */
+async function measureGraphLatency(sampleRate: number): Promise<number> {
+  const cached = latencyCache.get(sampleRate);
+  if (cached !== undefined) return cached;
+
+  const frames = Math.ceil(0.2 * sampleRate);
+  const ctx = new OfflineAudioContext(2, frames, sampleRate);
+  const graph = createGraph(ctx, ctx.destination);
+  const impulse = ctx.createBuffer(1, 1, sampleRate);
+  impulse.getChannelData(0)[0] = 1;
+  const src = ctx.createBufferSource();
+  src.buffer = impulse;
+  src.connect(graph.master);
+  src.start(0);
+
+  const out = await ctx.startRendering();
+  const data = out.getChannelData(0);
+  let peak = 0;
+  let at = 0;
+  for (let i = 0; i < data.length; i++) {
+    const v = Math.abs(data[i]);
+    if (v > peak) {
+      peak = v;
+      at = i;
+    }
+  }
+  const latency = peak > 1e-6 ? at : 0;
+  latencyCache.set(sampleRate, latency);
+  return latency;
+}
+
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -66,7 +109,10 @@ export async function renderProject(
       }
     : project;
 
-  const ctx = new OfflineAudioContext(2, frames, sampleRate);
+  // Render past the end by the graph's own latency, then drop that much off
+  // the front, so bar 1 lands on sample 0.
+  const latency = await measureGraphLatency(sampleRate);
+  const ctx = new OfflineAudioContext(2, frames + latency, sampleRate);
   const graph = createGraph(ctx, ctx.destination);
   syncGraph(graph, scoped, (t) => trackAudible(scoped, t));
 
@@ -90,7 +136,18 @@ export async function renderProject(
     if (localTo <= 0) break;
   }
 
-  return ctx.startRendering();
+  const rendered = await ctx.startRendering();
+  if (latency <= 0) return rendered;
+
+  const trimmed = new OfflineAudioContext(2, frames, sampleRate).createBuffer(
+    rendered.numberOfChannels,
+    frames,
+    sampleRate,
+  );
+  for (let c = 0; c < rendered.numberOfChannels; c++) {
+    trimmed.copyToChannel(rendered.getChannelData(c).subarray(latency, latency + frames), c);
+  }
+  return trimmed;
 }
 
 /** Renders one track's pattern as a fresh loop, ready to re-import as a source. */
