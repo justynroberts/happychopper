@@ -51,7 +51,10 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
   const [bpm, setBpm] = useState(120);
   const [offset, setOffset] = useState(0);
   const [bars, setBars] = useState(4);
+  /** Loop start in bars from the grid origin. Fractional when snapping finer. */
   const [startBar, setStartBar] = useState(0);
+  /** Snap resolution in bars. */
+  const [snapBars, setSnapBars] = useState(1);
   const [previewing, setPreviewing] = useState(false);
   const [phase, setPhase] = useState<number | null>(null);
   const [imported, setImported] = useState(0);
@@ -133,9 +136,15 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
     setStartBar(best.bar - 1);
   }, [candidates]);
 
-  const clampBar = useCallback(
-    (b: number) => Math.max(0, Math.min(Math.max(0, totalBars - bars), Math.round(b))),
-    [totalBars, bars],
+  /** Snaps a bar position to the chosen resolution and keeps the loop in range. */
+  const snapBar = useCallback(
+    (b: number) => {
+      const snapped = Math.round(b / snapBars) * snapBars;
+      const max = Math.max(0, totalBars - bars);
+      // Re-round after clamping so the end of the file can't leave it off-grid.
+      return Math.max(0, Math.min(max, snapped));
+    },
+    [totalBars, bars, snapBars],
   );
 
   const currentLoop = useCallback(() => {
@@ -175,8 +184,9 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
   );
 
   const importSelection = useCallback(() => {
-    importRegion(selection.start, selection.end, `${name} bar ${startBar + 1}`);
-    store.notify(`Imported ${bars}-bar loop from bar ${startBar + 1}`);
+    const at = Math.round((startBar + 1) * 100) / 100;
+    importRegion(selection.start, selection.end, `${name} bar ${at}`);
+    store.notify(`Imported ${bars}-bar loop from bar ${at}`);
   }, [importRegion, selection, name, startBar, bars, store]);
 
   const importAll = useCallback(() => {
@@ -195,12 +205,24 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
         e.preventDefault();
         void togglePreview();
       }
-      if (e.key === 'ArrowLeft') setStartBar((b) => clampBar(b - (e.shiftKey ? bars : 1)));
-      if (e.key === 'ArrowRight') setStartBar((b) => clampBar(b + (e.shiftKey ? bars : 1)));
+      if (e.key === 'ArrowLeft') setStartBar((b) => snapBar(b - (e.shiftKey ? bars : snapBars)));
+      if (e.key === 'ArrowRight') setStartBar((b) => snapBar(b + (e.shiftKey ? bars : snapBars)));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, togglePreview, clampBar, bars]);
+  }, [onClose, togglePreview, snapBar, bars, snapBars]);
+
+  // Changing the snap or the length can leave the start off the new grid.
+  useEffect(() => {
+    setStartBar((b) => snapBar(b));
+  }, [snapBars, bars, snapBar]);
+
+  /** "13" on a bar line, "13.3" when it sits on a beat inside one. */
+  const barLabel = (b: number) => {
+    const bar = Math.floor(b + 1e-6) + 1;
+    const beat = Math.round(((b % 1) + 1) % 1 * bpb);
+    return beat === 0 ? `${bar}` : `${bar}.${beat + 1}`;
+  };
 
   const selected = candidates.find((c) => c.bar === startBar + 1);
 
@@ -305,6 +327,23 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
                   }))}
                 />
               </label>
+
+              <label className="flex flex-col gap-0.5">
+                <span className="label leading-none">Drag snaps to</span>
+                <Segmented<string>
+                  value={String(snapBars)}
+                  onChange={(v) => setSnapBars(Number(v))}
+                  options={[
+                    { value: '1', label: 'Bar', title: 'Move the loop start a bar at a time' },
+                    { value: '0.5', label: '½ bar', title: 'Half a bar' },
+                    {
+                      value: String(1 / bpb),
+                      label: 'Beat',
+                      title: `A single beat (1/${bpb} bar)`,
+                    },
+                  ]}
+                />
+              </label>
             </>
           )}
         </div>
@@ -350,18 +389,19 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
               beatsPerBar={bpb}
               selection={selection}
               candidates={candidates}
+              snapBars={snapBars}
               playhead={phase}
-              onScrub={(t) => setStartBar(clampBar((t - offset) / barSec))}
+              onScrub={(t) => setStartBar(snapBar((t - offset) / barSec))}
             />
 
             <div className="flex flex-wrap items-center gap-2">
-              <button className="btn btn-icon" onClick={() => setStartBar((b) => clampBar(b - 1))}>
+              <button className="btn btn-icon" onClick={() => setStartBar((b) => snapBar(b - snapBars))}>
                 <ChevronLeft size={13} />
               </button>
               <span className="mono min-w-40 text-center text-[11px]">
-                bar {startBar + 1} – {startBar + bars} of {totalBars}
+                bar {barLabel(startBar)} – {barLabel(startBar + bars)} of {totalBars}
               </span>
-              <button className="btn btn-icon" onClick={() => setStartBar((b) => clampBar(b + 1))}>
+              <button className="btn btn-icon" onClick={() => setStartBar((b) => snapBar(b + snapBars))}>
                 <ChevronRight size={13} />
               </button>
               <span className="mono text-[11px] text-ink-400">
@@ -440,7 +480,8 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
             </div>
 
             <p className="text-[10px] leading-relaxed text-ink-500">
-              Space previews · ← → move a bar · shift + ← → move a full loop. If the grid drifts,
+              Space previews · drag the green region to move it · ← → move one snap step · shift +
+              ← → move a full loop. If the grid drifts,
               correct the BPM first, then the offset — offset only shifts, BPM changes the spacing.
             </p>
           </>

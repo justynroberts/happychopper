@@ -21,9 +21,10 @@ covering boom bap, jungle, house, trap, funk, half-time, big beat and disco, fro
 
 **Find loops in a track** — Load a whole song and WavChop locks a bar grid across
 the entire thing, then ranks every bar-aligned window by how strongly it repeats.
-Pick 1, 2, 4, 8 or 16 bars, walk the selection a bar at a time, preview it looping,
-and send it to the library — or take all eight suggestions in one go. Analysis runs
-in a worker with a progress bar, so a five-minute file doesn't lock the page.
+Pick 1, 2, 4, 8 or 16 bars, then drag the region along the waveform — snapping to a
+bar, half a bar or a single beat — preview it looping, and send it to the library, or
+take all eight suggestions in one go. Analysis runs in a worker with a progress bar,
+so a five-minute file doesn't lock the page.
 
 **Chop** — Import WAV, MP3, FLAC, OGG or M4A. Tempo detection, downbeat detection and
 transient detection run on import. Set the grid from quarter notes down to 1/64 and

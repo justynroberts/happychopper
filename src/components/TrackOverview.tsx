@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import clsx from 'clsx';
+import { useEffect, useRef, useState } from 'react';
 import type { LoopCandidate } from '../audio/loops';
 
 interface Props {
@@ -10,9 +11,12 @@ interface Props {
   /** Selected region, seconds. */
   selection: { start: number; end: number };
   candidates: LoopCandidate[];
+  /** Snap resolution in bars, drawn as ticks when finer than a bar. */
+  snapBars: number;
   /** 0..1 within the selection while previewing, or null. */
   playhead: number | null;
   height?: number;
+  /** Requested loop start, in seconds. The parent snaps it. */
   onScrub: (seconds: number) => void;
 }
 
@@ -31,12 +35,17 @@ export function TrackOverview({
   beatsPerBar,
   selection,
   candidates,
+  snapBars,
   playhead,
   height = 150,
   onScrub,
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const dragging = useRef(false);
+  /** Seconds between the selection start and where the pointer grabbed it. */
+  const grab = useRef(0);
+  const [overSelection, setOverSelection] = useState(false);
+  const [grabbing, setGrabbing] = useState(false);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -99,6 +108,16 @@ export function TrackOverview({
       }
     }
 
+    // Snap ticks, so it's visible where a drag will land.
+    if (barSec > 0 && snapBars < 1) {
+      const snapSec = barSec * snapBars;
+      const pxPerSnap = xOf(snapSec) - xOf(0);
+      if (pxPerSnap >= 5) {
+        ctx.fillStyle = 'rgba(6, 214, 160, 0.28)';
+        for (let t = offset; t <= duration; t += snapSec) ctx.fillRect(xOf(t), h - 9, 1, 4);
+      }
+    }
+
     // Candidate markers along the bottom.
     for (const c of candidates) {
       const cx = xOf(c.startSec);
@@ -117,32 +136,45 @@ export function TrackOverview({
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(px - 0.5, 0, 1.5, h);
     }
-  }, [peaks, duration, bpm, offset, beatsPerBar, selection, candidates, playhead, height]);
+  }, [peaks, duration, bpm, offset, beatsPerBar, selection, candidates, snapBars, playhead, height]);
 
-  const seek = (clientX: number, el: HTMLCanvasElement) => {
+  const timeAt = (clientX: number, el: HTMLCanvasElement) => {
     const rect = el.getBoundingClientRect();
-    onScrub(((clientX - rect.left) / rect.width) * duration);
+    return ((clientX - rect.left) / rect.width) * duration;
   };
 
   return (
     <canvas
       ref={ref}
       style={{ height }}
-      className="w-full cursor-crosshair touch-none rounded-lg border border-ink-700"
+      className={clsx(
+        'w-full touch-none rounded-lg border border-ink-700',
+        grabbing ? 'cursor-grabbing' : overSelection ? 'cursor-grab' : 'cursor-crosshair',
+      )}
       onPointerDown={(e) => {
-        dragging.current = true;
+        const t = timeAt(e.clientX, e.currentTarget);
         e.currentTarget.setPointerCapture(e.pointerId);
-        seek(e.clientX, e.currentTarget);
+        // Grabbing inside the region moves it and keeps the point you grabbed;
+        // clicking outside drops the loop start where you clicked.
+        grab.current = t >= selection.start && t <= selection.end ? t - selection.start : 0;
+        dragging.current = true;
+        setGrabbing(true);
+        onScrub(t - grab.current);
       }}
       onPointerMove={(e) => {
-        if (dragging.current) seek(e.clientX, e.currentTarget);
+        const t = timeAt(e.clientX, e.currentTarget);
+        if (dragging.current) onScrub(t - grab.current);
+        else setOverSelection(t >= selection.start && t <= selection.end);
       }}
       onPointerUp={() => {
         dragging.current = false;
+        setGrabbing(false);
       }}
       onPointerCancel={() => {
         dragging.current = false;
+        setGrabbing(false);
       }}
+      onPointerLeave={() => setOverSelection(false)}
     />
   );
 }
