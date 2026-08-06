@@ -34,7 +34,16 @@ millisecond, and audition every slice from the pad bank.
 **Sequence** — The step grid is the heart of it. Drag steps to reorder, alt-drag to copy
 a slice onto another step, right-click to reverse, double-click to mute. Or type the
 order out by hand in the order field — `1 1 5 - 3 3 8 2` — which round-trips with the
-grid, and set a step's slice number directly in the inspector. Per step you
+grid, and set a step's slice number directly in the inspector. Twenty-two presets
+cover mutes and gaps, reorders, reverses, stutters and rolls, pitch and filter
+motion — every 4th muted, half time, backwards, roll out, machine gun, building
+roll, filter rise and so on.
+
+**Straight is always one click away.** It sits outside the preset list as its own
+button and rebuilds the plain 1:1 chop at the loop's full slice count, with every
+per-step tweak reset. It's generated from whatever loop the track is holding rather
+than stored, so there's no copy of it to edit, rename or delete — no matter how far
+you take a pattern, that button brings it back. Per step you
 get gain, pan, pitch, gate, retrigger count with a decay/swell ramp, trigger
 probability, timing nudge, playback rate and a filter. Pattern-wide transforms cover
 flip, rotate, shuffle, reverse-all, reverse-alternate, reslice, humanise, stutter, thin,

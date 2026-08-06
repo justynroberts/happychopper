@@ -64,6 +64,18 @@ playback:  sequencer.ts (project + beat range → VoiceEvent[])
 live playback and offline bounce run the *same* code, so an export can't drift from
 what you heard. If you add a playback feature, add it there, not in `engine.ts`.
 
+### Presets are generators, not data
+
+`src/store/presets.ts` holds each preset as a `build(ctx)` function over the
+track's current slice count, not as a stored `Pattern`. That is what makes
+`straight` a dependable return point: there is no stored copy to corrupt, rename
+or delete, and it fits whatever loop the track holds — 16 slices or 128. Don't
+"optimise" this into seeded pattern objects; the immutability is the feature.
+
+Presets build from a straight base rather than layering onto the current steps, so
+a given preset always produces the same result. Transforms (`applyTransform`) are
+the layering mechanism.
+
 ### Slice crossfades — do not "simplify" this
 
 Each slice buffer carries `SLICE_XFADE` (3 ms) of the audio *before* it, reported

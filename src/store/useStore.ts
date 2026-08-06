@@ -13,6 +13,7 @@ import type {
   Track,
 } from '../types';
 import { createProject, makeLinearPattern, makeScene, makeStep } from './defaults';
+import { PATTERN_PRESETS } from './presets';
 
 export type View = 'chop' | 'sequence' | 'song' | 'mix';
 
@@ -77,6 +78,8 @@ interface StoreState extends UiState {
 
   // --- pattern transforms
   transform: (patternId: string, op: TransformOp, arg?: number) => void;
+  /** Rebuilds a pattern from a preset generator. */
+  applyPreset: (patternId: string, presetId: string) => void;
 
   // --- tracks
   updateTrack: (id: string, patch: Partial<Track>) => void;
@@ -371,6 +374,25 @@ export const useStore = create<StoreState>((setState, getState) => {
         });
         pat.steps = next;
         pat.length = next.length;
+      }),
+
+    applyPreset: (patternId, presetId) =>
+      mutate((p) => {
+        const pat = p.patterns.find((x) => x.id === patternId);
+        const preset = PATTERN_PRESETS.find((x) => x.id === presetId);
+        if (!pat || !preset) return;
+        // Slice count comes from whichever track is driving this pattern, so a
+        // preset always fits the loop actually loaded.
+        const track = p.tracks.find((t) => t.patternId === patternId);
+        const src = p.sources.find((s) => s.id === track?.sourceId);
+        const slices = src ? sliceCount(src, p.beatsPerBar) : pat.length;
+        pat.steps = preset.build({
+          length: pat.length,
+          slices,
+          division: pat.division,
+          beatsPerBar: p.beatsPerBar,
+        });
+        pat.length = pat.steps.length;
       }),
 
     transform: (patternId, op, arg) =>

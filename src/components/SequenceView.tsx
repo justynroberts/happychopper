@@ -27,6 +27,7 @@ import {
 import type { Division } from '../types';
 import { OrderField } from './OrderField';
 import { PatternGrid } from './PatternGrid';
+import { PresetPicker } from './PresetPicker';
 import { StepInspector } from './StepInspector';
 import { Field, NumberField, Select } from './ui/Controls';
 
@@ -234,6 +235,15 @@ export function SequenceView() {
             </button>
           ))}
         </div>
+
+        <PresetPicker
+          color={track.color}
+          onApply={(preset) => {
+            store.applyPreset(pattern.id, preset.id);
+            setUi({ selectedSteps: [] });
+            store.notify(preset.name);
+          }}
+        />
 
         <OrderField
           pattern={pattern}
