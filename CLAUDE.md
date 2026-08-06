@@ -197,7 +197,11 @@ symptom "it goes weird":
    ahead and a track deleted mid-bar has notes already committed to it.
 
 Neither operation deletes patterns or sources — both live in shared pools that
-scenes and other tracks reference.
+scenes and other tracks reference. The cost is orphans, so `unusedPatternIds`
+(nothing in `tracks[].patternId` or any `scene.clips[*].patternId` points at it)
+backs a collect button in the sequence header. Collection is explicit rather than
+automatic: a pattern you just unassigned is very often one you are about to
+reassign.
 
 ### Scenes and clips
 

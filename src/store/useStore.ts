@@ -56,6 +56,8 @@ interface StoreState extends UiState {
   updatePattern: (id: string, patch: Partial<Pattern>) => void;
   duplicatePattern: (id: string) => string | null;
   removePattern: (id: string) => void;
+  /** Drops every pattern no track and no scene clip refers to. */
+  removeUnusedPatterns: () => void;
   patternFromSource: (sourceId: string, name?: string) => string | null;
 
   // --- steps
@@ -270,6 +272,13 @@ export const useStore = create<StoreState>((setState, getState) => {
             if (sc.clips[k].patternId === id) sc.clips[k] = { patternId: null };
           }
         }
+      }),
+
+    removeUnusedPatterns: () =>
+      mutate((p) => {
+        const unused = new Set(unusedPatternIds(p));
+        if (!unused.size) return;
+        p.patterns = p.patterns.filter((x) => !unused.has(x.id));
       }),
 
     patternFromSource: (sourceId, name) => {
@@ -598,6 +607,26 @@ function applyTransform(project: Project, pat: Pattern, op: TransformOp, arg?: n
 
 export function useProject(): Project {
   return useStore((s) => s.project);
+}
+
+/**
+ * Patterns nothing points at.
+ *
+ * Importing a loop auto-creates a 1:1 pattern for it, and clearing a track or
+ * swapping its pattern unassigns rather than deletes — patterns are a shared
+ * pool, so a pattern dropped by one track may still be driving another or a
+ * scene. That's correct, but it means orphans pile up in the dropdown over a
+ * long session.
+ */
+export function unusedPatternIds(project: Project): string[] {
+  const used = new Set<string>();
+  for (const t of project.tracks) if (t.patternId) used.add(t.patternId);
+  for (const sc of project.scenes) {
+    for (const clip of Object.values(sc.clips)) {
+      if (clip?.patternId) used.add(clip.patternId);
+    }
+  }
+  return project.patterns.filter((p) => !used.has(p.id)).map((p) => p.id);
 }
 
 export function patternOf(project: Project, track: Track | null): Pattern | null {

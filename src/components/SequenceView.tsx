@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Brush,
   Copy,
   Dices,
   FlipHorizontal2,
@@ -16,7 +17,13 @@ import { patternBeats } from '../audio/sequencer';
 import { DIVISIONS } from '../audio/slice';
 import { useBeat } from '../lib/hooks';
 import { makeLinearPattern } from '../store/defaults';
-import { patternOf, sourceOf, useStore, type TransformOp } from '../store/useStore';
+import {
+  patternOf,
+  sourceOf,
+  unusedPatternIds,
+  useStore,
+  type TransformOp,
+} from '../store/useStore';
 import type { Division } from '../types';
 import { OrderField } from './OrderField';
 import { PatternGrid } from './PatternGrid';
@@ -51,6 +58,7 @@ export function SequenceView() {
   const track = project.tracks.find((t) => t.id === selectedTrackId) ?? project.tracks[0] ?? null;
   const pattern = patternOf(project, track);
   const source = sourceOf(project, track);
+  const unused = unusedPatternIds(project);
 
   if (!track) return null;
 
@@ -125,6 +133,23 @@ export function SequenceView() {
                 onClick={() => store.removePattern(pattern.id)}
               >
                 <Trash2 size={12} />
+              </button>
+              <button
+                className="btn btn-icon"
+                disabled={!unused.length}
+                title={
+                  unused.length
+                    ? `Remove ${unused.length} pattern${unused.length > 1 ? 's' : ''} no track or scene is using`
+                    : 'No unused patterns'
+                }
+                onClick={() => {
+                  const n = unused.length;
+                  store.removeUnusedPatterns();
+                  store.notify(`Removed ${n} unused pattern${n > 1 ? 's' : ''}`);
+                }}
+              >
+                <Brush size={12} />
+                {unused.length > 0 && <span className="mono text-[9px]">{unused.length}</span>}
               </button>
             </div>
           </Field>
