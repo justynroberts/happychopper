@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { engine } from './audio/engine';
 import { ChopView } from './components/ChopView';
 import { ExportDialog } from './components/ExportDialog';
@@ -24,6 +24,29 @@ export default function App() {
   const [showExport, setShowExport] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showFinder, setShowFinder] = useState(false);
+
+  /**
+   * The loop finder's preview shares the master bus with the sequencer, so four
+   * tracks running over the top of it make auditioning a candidate pointless.
+   * Silence the transport while it's open and put it back on the way out.
+   *
+   * Done here rather than in an effect inside the finder: StrictMode invokes
+   * mount effects twice, and the cleanup in between was restarting playback the
+   * moment it had been stopped.
+   */
+  const resumeAfterFinder = useRef(false);
+  const openFinder = useCallback(() => {
+    resumeAfterFinder.current = engine.isPlaying;
+    if (resumeAfterFinder.current) engine.stop();
+    setShowFinder(true);
+  }, []);
+  const closeFinder = useCallback(() => {
+    setShowFinder(false);
+    if (!resumeAfterFinder.current) return;
+    resumeAfterFinder.current = false;
+    const s = useStore.getState();
+    void engine.start(s.project, s.playMode, 0);
+  }, []);
   const [showTour, setShowTour] = useState(false);
   const [booting, setBooting] = useState(true);
   /** Decided once, on mount, so a re-render can't resurrect it mid-fade. */
@@ -237,7 +260,7 @@ export default function App() {
       />
 
       <div className="flex min-h-0 flex-1">
-        <SourceLibrary onFindLoops={() => setShowFinder(true)} />
+        <SourceLibrary onFindLoops={openFinder} />
         <main className="min-w-0 flex-1 overflow-hidden">
           {view === 'chop' && <ChopView />}
           {view === 'sequence' && <SequenceView />}
@@ -249,7 +272,7 @@ export default function App() {
       <TrackStrip />
 
       {showTour && <Tutorial onClose={() => setShowTour(false)} />}
-      {showFinder && <LoopFinder onClose={() => setShowFinder(false)} />}
+      {showFinder && <LoopFinder onClose={closeFinder} />}
       {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
       {showShortcuts && <Shortcuts onClose={() => setShowShortcuts(false)} />}
 

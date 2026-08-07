@@ -89,6 +89,7 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
   // Tear the preview down when the screen closes, not just when it's toggled.
   useEffect(() => stopPreview, [stopPreview]);
 
+
   useEffect(() => {
     if (!previewing) return;
     let raf = 0;
@@ -416,8 +417,11 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
                 </span>
               )}
 
+              <span className="ml-auto text-[10px] text-ink-500">
+                Transport paused while you're in here
+              </span>
               <button
-                className={clsx('btn ml-auto', previewing && 'btn-active')}
+                className={clsx('btn', previewing && 'btn-active')}
                 onClick={() => void togglePreview()}
               >
                 {previewing ? <Square size={13} /> : <Play size={13} />}

@@ -204,6 +204,13 @@ backbeat every time.
 Expect the octave to be wrong sometimes on genuinely ambiguous material (a 174 BPM
 break reads as 87). The grid spacing is still coherent, and ×2/÷2 is in the UI.
 
+Opening the finder stops the transport and closing it puts it back — the preview
+shares the master bus with the sequencer, so tracks running over the top make
+auditioning pointless. That lives in `App`, not in the finder: StrictMode invokes
+mount effects twice, and the cleanup in between restarted playback the instant it
+had been stopped. Anything else that needs "do this once per open" belongs at the
+modal's owner for the same reason.
+
 `findLoopCandidates` (`src/audio/loops.ts`) answers "is this a good four-bar loop?"
 as "does this four bars repeat?" — the primary signal is correlation between a
 bar-aligned window and the window straight after it. Suggestions are then spaced at
