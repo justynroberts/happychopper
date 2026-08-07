@@ -134,6 +134,21 @@ export function TrackStrip() {
                 options={WARP_OPTIONS}
                 onChange={(v) => store.updateTrack(track.id, { warp: v })}
               />
+              {source && (
+                <button
+                  className={clsx(
+                    'btn btn-icon mono shrink-0 !px-1.5 text-[9px]',
+                    Math.abs(source.bpm - project.bpm) < 0.05 && 'btn-active',
+                  )}
+                  title={`Set the project tempo to ${source.bpm.toFixed(1)} BPM, this loop's own tempo`}
+                  onClick={() => {
+                    store.set((p) => void (p.bpm = Math.round(source.bpm * 100) / 100));
+                    store.notify(`Project tempo → ${source.bpm.toFixed(1)} BPM`);
+                  }}
+                >
+                  {source.bpm.toFixed(0)}
+                </button>
+              )}
               <Volume2 size={11} className="shrink-0 text-ink-500" />
               <input
                 type="range"

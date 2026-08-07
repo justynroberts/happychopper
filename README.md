@@ -26,6 +26,10 @@ bar, half a bar or a single beat — preview it looping, and send it to the libr
 take all eight suggestions in one go. Analysis runs in a worker with a progress bar,
 so a five-minute file doesn't lock the page.
 
+**Tempo from any loop** — every track strip shows its loop's own BPM as a button;
+click it to make that the project tempo and let everything else warp to it. Lights up
+when it already matches.
+
 **Chop** — Import WAV, MP3, FLAC, OGG or M4A. Tempo detection, downbeat detection and
 transient detection run on import. Set the grid from quarter notes down to 1/64 and
 triplets, snap the cuts to transients when the source drifts, nudge the downbeat by the
@@ -38,11 +42,16 @@ grid, and set a step's slice number directly in the inspector. Presets, transfor
 and the typed order live in palettes that stay open while you work, so the grid gets
 the screen.
 
-**Thirty-two presets** across six groups — mutes and gaps, reorders, bar surgery,
-reverses, stutters and rolls, pitch and filter motion. Swap bars 3 & 4, rotate the
-bars, play the last bar twice, shuffle whole bars, or **Junglify**: swap the middle
-quarters of every bar, flip alternate offbeats, ghost the in-betweens and roll out of
-the last bar.
+**Fifty-five presets** across seven groups — mutes and gaps, reorders, bar surgery,
+stutters and rolls, pitch/filter/pan motion, and feel. Swap bars 3 & 4, rotate the
+bars, lock to bar 2, shuffle whole bars, tape stop, drunk timing, or **Junglify**:
+swap the middle quarters of every bar, flip alternate offbeats, ghost the in-betweens
+and roll out of the last bar.
+
+**Mix mode** turns presets into layers. Off, each one rebuilds from a straight chop
+so it's predictable. On, they stack — mute every 4th, then reverse alternates, then
+add machine-gun ratchets, then ping-pong the pan, and you have all four at once.
+Reorders move whole steps, so flipping a pattern backwards takes its rolls with it.
 
 **Straight is always one click away.** It sits outside the preset list as its own
 button and rebuilds the plain 1:1 chop at the loop's full slice count, with every

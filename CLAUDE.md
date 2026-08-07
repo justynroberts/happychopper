@@ -72,14 +72,20 @@ track's current slice count, not as a stored `Pattern`. That is what makes
 or delete, and it fits whatever loop the track holds — 16 slices or 128. Don't
 "optimise" this into seeded pattern objects; the immutability is the feature.
 
-Presets build from a straight base rather than layering onto the current steps, so
-a given preset always produces the same result. Transforms (`applyTransform`) are
-the layering mechanism.
+**Mix mode lives entirely in `base(ctx)`.** With `layer` off it returns a straight
+chop, so a preset is predictable and repeatable; with `layer` on it returns the
+current pattern, so the preset stacks. Every preset starts from `base(ctx)` and
+therefore needs no knowledge of which mode it's in — that's the whole mechanism,
+so a new preset gets mix support for free as long as it starts there. `straight`
+is the exception and always rebuilds; the store forces `layer: false` for it.
 
-Bar-level presets go through `reorderBars` / `reorderWithinBars`, which take an
-order array — `[0, 1, 3, 2]` swaps bars 3 and 4. `junglify` is those two composed:
-swap the middle quarters of every bar, reverse the last sixteenth of alternate
-beats, ghost the offbeats, roll out of the final bar.
+Reorders go through `permute`, which moves **whole steps** rather than just slice
+numbers. That's what makes them compose: layer "backwards" over a pattern with
+rolls at the end and the rolls travel to the front with their steps. Bar-level
+presets are `reorderBars` / `reorderWithinBars` on top of `permute`, taking an
+order array — `[0, 1, 3, 2]` swaps bars 3 and 4. `junglify` composes both: swap
+the middle quarters of every bar, reverse the last sixteenth of alternate beats,
+ghost the offbeats, roll out of the final bar.
 
 ### Sequence view chrome
 

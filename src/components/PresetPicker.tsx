@@ -1,4 +1,5 @@
-import { RotateCcw } from 'lucide-react';
+import clsx from 'clsx';
+import { Layers, RotateCcw } from 'lucide-react';
 import {
   PATTERN_PRESETS,
   PRESET_GROUPS,
@@ -34,10 +35,33 @@ export function StraightButton({
 }
 
 /** Preset tiles, grouped. Lives inside a popover so the toolbar stays one row. */
-export function PresetMenu({ onApply }: { onApply: (preset: PatternPreset) => void }) {
+export function PresetMenu({
+  onApply,
+  mix,
+  onMixChange,
+}: {
+  onApply: (preset: PatternPreset) => void;
+  mix: boolean;
+  onMixChange: (v: boolean) => void;
+}) {
   const rest = PATTERN_PRESETS.filter((p) => p.id !== STRAIGHT_PRESET_ID);
   return (
     <div className="space-y-2">
+      <div className="flex items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 px-2 py-1.5">
+        <button
+          className={clsx('btn', mix && 'btn-primary')}
+          onClick={() => onMixChange(!mix)}
+          title="Stack presets on the pattern you already have instead of starting fresh"
+        >
+          <Layers size={12} />
+          Mix {mix ? 'on' : 'off'}
+        </button>
+        <span className="text-[10px] leading-tight text-ink-400">
+          {mix
+            ? 'Presets stack onto what you have — combine as many as you like'
+            : 'Each preset rebuilds from a straight chop'}
+        </span>
+      </div>
       {PRESET_GROUPS.filter((g) => rest.some((p) => p.group === g)).map((group) => (
         <div key={group}>
           <div className="label mb-1">{group}</div>

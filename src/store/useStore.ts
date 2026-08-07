@@ -13,7 +13,7 @@ import type {
   Track,
 } from '../types';
 import { createProject, makeLinearPattern, makeScene, makeStep } from './defaults';
-import { PATTERN_PRESETS } from './presets';
+import { PATTERN_PRESETS, STRAIGHT_PRESET_ID } from './presets';
 
 export type View = 'chop' | 'sequence' | 'song' | 'mix';
 
@@ -78,8 +78,11 @@ interface StoreState extends UiState {
 
   // --- pattern transforms
   transform: (patternId: string, op: TransformOp, arg?: number) => void;
-  /** Rebuilds a pattern from a preset generator. */
-  applyPreset: (patternId: string, presetId: string) => void;
+  /**
+   * Rebuilds a pattern from a preset generator. With `layer` set, the preset
+   * stacks onto the current pattern instead of starting from a straight chop.
+   */
+  applyPreset: (patternId: string, presetId: string, layer?: boolean) => void;
 
   // --- tracks
   updateTrack: (id: string, patch: Partial<Track>) => void;
@@ -376,7 +379,7 @@ export const useStore = create<StoreState>((setState, getState) => {
         pat.length = next.length;
       }),
 
-    applyPreset: (patternId, presetId) =>
+    applyPreset: (patternId, presetId, layer = false) =>
       mutate((p) => {
         const pat = p.patterns.find((x) => x.id === patternId);
         const preset = PATTERN_PRESETS.find((x) => x.id === presetId);
@@ -391,6 +394,9 @@ export const useStore = create<StoreState>((setState, getState) => {
           slices,
           division: pat.division,
           beatsPerBar: p.beatsPerBar,
+          steps: pat.steps,
+          // Straight is the reset — it never layers, whatever the toggle says.
+          layer: layer && preset.id !== STRAIGHT_PRESET_ID,
         });
         pat.length = pat.steps.length;
       }),

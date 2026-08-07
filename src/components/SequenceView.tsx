@@ -15,6 +15,7 @@ import {
   Waves,
   Zap,
 } from 'lucide-react';
+import { useState } from 'react';
 import { patternBeats } from '../audio/sequencer';
 import { DIVISIONS } from '../audio/slice';
 import { useBeat } from '../lib/hooks';
@@ -58,6 +59,8 @@ export function SequenceView() {
   const setUi = useStore((s) => s.setUi);
   const store = useStore();
   const beat = useBeat();
+  /** Stack presets rather than rebuilding from straight each time. */
+  const [mix, setMix] = useState(false);
 
   const track = project.tracks.find((t) => t.id === selectedTrackId) ?? project.tracks[0] ?? null;
   const pattern = patternOf(project, track);
@@ -245,10 +248,12 @@ export function SequenceView() {
             width="w-[38rem]"
           >
             <PresetMenu
+              mix={mix}
+              onMixChange={setMix}
               onApply={(preset) => {
-                store.applyPreset(pattern.id, preset.id);
+                store.applyPreset(pattern.id, preset.id, mix);
                 setUi({ selectedSteps: [] });
-                store.notify(preset.name);
+                store.notify(mix ? `+ ${preset.name}` : preset.name);
               }}
             />
           </Popover>

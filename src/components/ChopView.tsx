@@ -21,6 +21,8 @@ export function ChopView() {
   const selectedTrackId = useStore((s) => s.selectedTrackId);
   const setUi = useStore((s) => s.setUi);
   const notify = useStore((s) => s.notify);
+  const set = useStore((s) => s.set);
+  const setProjectBpm = (bpm: number) => set((p) => void (p.bpm = bpm));
   const [hoverSlice, setHoverSlice] = useState(-1);
 
   const source =
@@ -96,6 +98,16 @@ export function ChopView() {
             </button>
             <button className="btn btn-icon" title="Re-run tempo detection" onClick={redetect}>
               <Sparkles size={12} />
+            </button>
+            <button
+              className="btn"
+              title="Make this loop's tempo the project tempo"
+              onClick={() => {
+                setProjectBpm(Math.round(source.bpm * 100) / 100);
+                notify(`Project tempo → ${source.bpm.toFixed(1)} BPM`);
+              }}
+            >
+              Set project tempo
             </button>
           </div>
         </Field>
