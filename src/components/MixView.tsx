@@ -4,6 +4,7 @@ import type { FilterKind } from '../types';
 import { Select } from './ui/Controls';
 import { Knob } from './ui/Knob';
 import { Meter } from './ui/Meter';
+import { Spectrum } from './ui/Spectrum';
 
 const FILTERS: { value: FilterKind; label: string }[] = [
   { value: 'off', label: 'No filter' },
@@ -202,7 +203,12 @@ export function MixView() {
             onChange={(v) => store.set((p) => void (p.master.delayFeedback = v))}
           />
         </div>
-        <Meter analyser={engine.masterAnalyser()} className="h-3 w-full rounded-sm" />
+        <Spectrum
+          analyser={engine.masterAnalyser()}
+          bars={26}
+          className="h-20 w-full rounded border border-ink-700"
+        />
+        <Meter analyser={engine.masterAnalyser()} className="h-2 w-full rounded-sm" />
         <button
           className={`btn justify-center ${project.master.metronome ? 'btn-active' : ''}`}
           onClick={() => store.set((p) => void (p.master.metronome = !p.master.metronome))}

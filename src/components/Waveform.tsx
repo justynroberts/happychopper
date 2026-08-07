@@ -7,6 +7,10 @@ interface Props {
   height?: number;
   /** Slice index under the cursor / selected, highlighted. */
   activeSlice?: number;
+  /** Slice currently sounding, or -1. Drawn brighter than a hover. */
+  playSlice?: number;
+  /** How far through that slice, 0..1. Reversed steps run backwards. */
+  playFraction?: number;
   showTransients?: boolean;
   onSliceClick?: (index: number, e: React.MouseEvent) => void;
   onScrub?: (seconds: number) => void;
@@ -21,6 +25,8 @@ export function Waveform({
   source,
   height = 150,
   activeSlice = -1,
+  playSlice = -1,
+  playFraction = 0,
   showTransients = true,
   onSliceClick,
   onScrub,
@@ -52,7 +58,9 @@ export function Waveform({
     for (let i = 0; i + 1 < edges.length; i++) {
       const x0 = xOf(edges[i]);
       const x1 = xOf(edges[i + 1]);
-      if (i === activeSlice) {
+      if (i === playSlice) {
+        ctx.fillStyle = `${source.color}4d`;
+      } else if (i === activeSlice) {
         ctx.fillStyle = `${source.color}33`;
       } else {
         ctx.fillStyle = i % 2 === 0 ? '#0f1418' : '#0b0e11';
@@ -106,7 +114,25 @@ export function Waveform({
     // Downbeat / offset marker
     ctx.fillStyle = '#fbbf24';
     ctx.fillRect(xOf(source.offset) - 1, 0, 2, h);
-  }, [source, activeSlice, showTransients]);
+
+    /*
+     * Sample playhead. A pattern jumps around the loop rather than running
+     * through it, so this is "where in the source the sound you're hearing
+     * comes from" — it teleports between slices, which is the point.
+     */
+    if (playSlice >= 0 && playSlice + 1 < edges.length) {
+      const from = edges[playSlice];
+      const to = edges[playSlice + 1];
+      const x = xOf(from + Math.max(0, Math.min(1, playFraction)) * (to - from));
+      ctx.fillStyle = `${source.color}22`;
+      ctx.fillRect(xOf(from), 0, Math.max(1, xOf(to) - xOf(from)), h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 1, 0, 2, h);
+      ctx.fillStyle = source.color;
+      ctx.fillRect(x - 3, 0, 6, 3);
+      ctx.fillRect(x - 3, h - 3, 6, 3);
+    }
+  }, [source, activeSlice, playSlice, playFraction, showTransients]);
 
   const sliceAt = (clientX: number, el: HTMLCanvasElement): number => {
     const rect = el.getBoundingClientRect();

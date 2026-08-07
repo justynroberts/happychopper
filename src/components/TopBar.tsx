@@ -23,7 +23,7 @@ import { clearSession } from '../store/session';
 import { useStore, type View } from '../store/useStore';
 import { Logo } from './Logo';
 import { Popover } from './ui/Popover';
-import { Meter } from './ui/Meter';
+import { Spectrum } from './ui/Spectrum';
 import { NumberField, Segmented } from './ui/Controls';
 
 function MenuItem({
@@ -188,7 +188,8 @@ export function TopBar({
       <Segmented value={view} onChange={(v) => store.setUi({ view: v })} options={VIEWS} />
 
       <div className="ml-auto flex items-center gap-1">
-        <Meter analyser={engine.masterAnalyser()} className="hidden h-4 w-16 rounded-sm xl:block" />
+        <Spectrum analyser={engine.masterAnalyser()} bars={20}
+          className="hidden h-7 w-24 rounded border border-ink-700 xl:block" />
         <button className="btn btn-icon" title="Undo (⌘Z)" onClick={() => store.undo()}>
           <Undo2 size={13} />
         </button>

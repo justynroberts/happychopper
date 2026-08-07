@@ -45,7 +45,10 @@ when it already matches.
 **Chop** — Import WAV, MP3, FLAC, OGG or M4A. Tempo detection, downbeat detection and
 transient detection run on import. Set the grid from quarter notes down to 1/64 and
 triplets, snap the cuts to transients when the source drifts, nudge the downbeat by the
-millisecond, and audition every slice from the pad bank.
+millisecond, and audition every slice from the pad bank. While a pattern plays, the
+waveform marks where in the sample the sound is coming from — it jumps between slices
+rather than sweeping, which is exactly what a chopped pattern does — and the matching
+pad lights up.
 
 **Sequence** — The step grid is the heart of it. Drag steps to reorder, alt-drag to copy
 a slice onto another step, right-click to reverse, double-click to mute. Or type the

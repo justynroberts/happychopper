@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { detectTempo, onsetEnvelope, toMono } from '../audio/analysis';
 import { getSample } from '../audio/registry';
 import { DIVISIONS, sliceCount } from '../audio/slice';
+import { patternBeats, trackAudible } from '../audio/sequencer';
 import { auditionSlice } from '../lib/audition';
+import { useBeat } from '../lib/hooks';
 import { useStore } from '../store/useStore';
 import type { Division } from '../types';
 import { Field, NumberField, Select } from './ui/Controls';
@@ -24,6 +26,8 @@ export function ChopView() {
   const set = useStore((s) => s.set);
   const setProjectBpm = (bpm: number) => set((p) => void (p.bpm = bpm));
   const [hoverSlice, setHoverSlice] = useState(-1);
+  const beat = useBeat();
+  const playing = useStore((s) => s.playing);
 
   const source =
     project.sources.find((s) => s.id === selectedSourceId) ?? project.sources[0] ?? null;
@@ -45,6 +49,33 @@ export function ChopView() {
   }
 
   const count = sliceCount(source, project.beatsPerBar);
+
+  /**
+   * Where in this loop the sound you're hearing is coming from.
+   *
+   * A pattern doesn't run through the sample, it jumps around it, so this is
+   * resolved through whichever track is playing this source: find its current
+   * step, and that step's slice is the region sounding. Reversed steps run
+   * their fraction backwards, because that's what you'd hear.
+   */
+  const playhead = (() => {
+    if (!playing) return { slice: -1, fraction: 0 };
+    const track =
+      project.tracks.find((t) => t.id === selectedTrackId && t.sourceId === source.id) ??
+      project.tracks.find((t) => t.sourceId === source.id);
+    const pattern = project.patterns.find((p) => p.id === track?.patternId);
+    if (!track || !pattern || !trackAudible(project, track)) return { slice: -1, fraction: 0 };
+
+    const total = patternBeats(pattern);
+    if (total <= 0) return { slice: -1, fraction: 0 };
+    const local = ((beat % total) + total) % total;
+    const exact = local * pattern.division;
+    const step = pattern.steps[Math.floor(exact) % pattern.length];
+    if (!step || step.mute || step.slice < 0) return { slice: -1, fraction: 0 };
+
+    const within = exact - Math.floor(exact);
+    return { slice: step.slice, fraction: step.reverse ? 1 - within : within };
+  })();
   const nudge = (delta: number) =>
     updateSource(source.id, { offset: Math.max(0, source.offset + delta) });
 
@@ -161,6 +192,8 @@ export function ChopView() {
         source={source}
         height={190}
         activeSlice={hoverSlice}
+        playSlice={playhead.slice}
+        playFraction={playhead.fraction}
         onSliceClick={(i) => auditionSlice(source, i)}
         onScrub={() => undefined}
       />
@@ -247,11 +280,17 @@ export function ChopView() {
               onMouseEnter={() => setHoverSlice(i)}
               onMouseLeave={() => setHoverSlice(-1)}
               onClick={() => auditionSlice(source, i)}
-              className="mono rounded-md border border-ink-700 bg-ink-850 py-2 text-[10px] text-ink-300 transition-colors hover:border-volt-500 hover:bg-volt-500/10 hover:text-volt-400 active:scale-95"
+              className={`mono rounded-md border py-2 text-[10px] transition-colors active:scale-95 ${
+                i === playhead.slice
+                  ? 'border-transparent text-ink-100'
+                  : 'border-ink-700 bg-ink-850 text-ink-300 hover:border-volt-500 hover:bg-volt-500/10 hover:text-volt-400'
+              }`}
               style={
-                i % source.division === 0
-                  ? { borderColor: `${source.color}66`, color: source.color }
-                  : undefined
+                i === playhead.slice
+                  ? { background: source.color, borderColor: source.color }
+                  : i % source.division === 0
+                    ? { borderColor: `${source.color}66`, color: source.color }
+                    : undefined
               }
             >
               {i + 1}

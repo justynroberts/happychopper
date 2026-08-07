@@ -330,6 +330,13 @@ source colours are separate palettes in `store/defaults.ts` and `audio/decode.ts
 deliberately kept clear of the accent so a selected track never reads as "active
 UI".
 
+`ui/Spectrum.tsx` spaces bars logarithmically rather than one per FFT bin —
+linear bins give half the display to 10–20 kHz, where there's rarely anything,
+while the kick and snare fight over two pixels. There's also a gentle upward tilt
+with frequency, or the right-hand side never moves on real material. Bars fall
+slower than they rise and the peak caps slower still, because a display that
+tracks the signal exactly is unreadable at 60fps.
+
 Animation classes are all in `index.css` (`pop`, `rise`, `hit`, `breathe`,
 `shimmer`, `slide-in`, `zoom-in`, `fade-in`, `spotlight`, `wiggle`), transform and
 opacity only so nothing can cost a frame while the scheduler is running, and all
@@ -370,6 +377,15 @@ Testing it through the browser tools is awkward: an `evaluate` call lands ~10–
 after page load, long past a 2 s splash. Raise `MIN_VISIBLE_MS` temporarily to
 inspect it, and put the whole timeline inside a single `evaluate` that awaits
 across the transition rather than making several calls.
+
+### Chop-screen playhead
+
+A pattern doesn't run through the sample, it jumps around it, so the marker in
+`ChopView` isn't a linear playhead — it's "where in the source the sound you're
+hearing comes from". Resolved through whichever track is playing that source:
+current step → that step's slice → the region to light up, with the fraction
+running backwards for reversed steps. It teleports between slices, which is the
+honest picture of what a chopped pattern is doing.
 
 ### Two kinds of saving
 
