@@ -39,7 +39,7 @@ const STEPS: TourStep[] = [
   },
   {
     title: 'Open the loop finder',
-    body: 'This is the usual way in: load a whole song and let WavChop lock a bar grid across it, so you can lift a clean 4 or 8 bars out of the middle.',
+    body: 'This is the usual way in: load a whole song and let Happy Chopper lock a bar grid across it, so you can lift a clean 4 or 8 bars out of the middle.',
     anchor: 'find-loops',
     // Satisfied by the library route too, so nobody gets stuck waiting on a
     // modal they've decided not to open.

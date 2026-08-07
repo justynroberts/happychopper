@@ -374,7 +374,7 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
         {!buffer && !progress && !error && (
           <div className="py-12 text-center">
             <p className="mx-auto max-w-md text-xs leading-relaxed text-ink-400">
-              Drop in a full track and WavChop locks a bar grid across the whole thing, then ranks
+              Drop in a full track and Happy Chopper locks a bar grid across the whole thing, then ranks
               every bar-aligned window by how strongly it repeats. Pick the 4 or 8 bars you want and
               send them straight to the loop library.
             </p>

@@ -3,7 +3,7 @@ import { audioCtx } from '../audio/context';
 /**
  * Synthesised drum breaks.
  *
- * These exist so WavChop has something to chop the moment you open it, without
+ * These exist so Happy Chopper has something to chop the moment you open it, without
  * shipping sample data or asking anyone to hunt down clearable audio. They are
  * deliberately dry and transient-heavy: that makes the chop grid obvious, gives
  * the tempo detector real accent structure to work with, and leaves room for

@@ -150,7 +150,7 @@ function resonance(bpm: number): number {
 /**
  * How well a tempo divides the file into whole bars.
  *
- * This is the assumption WavChop is allowed to make that a general-purpose
+ * This is the assumption Happy Chopper is allowed to make that a general-purpose
  * tempo tracker isn't: you are loading a loop, so its length is very likely a
  * whole number of bars — usually a power of two. It is what separates a real
  * beat from a 1.5-beat lag, which autocorrelation alone cannot do on steady

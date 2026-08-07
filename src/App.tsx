@@ -11,6 +11,8 @@ import { SongView } from './components/SongView';
 import { SourceLibrary } from './components/SourceLibrary';
 import { TopBar } from './components/TopBar';
 import { TrackStrip } from './components/TrackStrip';
+import { Logo } from './components/Logo';
+import { loadSession, saveSession } from './store/session';
 import { patternOf, useStore, type View } from './store/useStore';
 
 const VIEW_ORDER: View[] = ['chop', 'sequence', 'song', 'mix'];
@@ -21,7 +23,70 @@ export default function App() {
   const [showExport, setShowExport] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showFinder, setShowFinder] = useState(false);
-  const [showTour, setShowTour] = useState(() => !tourWasSeen());
+  const [showTour, setShowTour] = useState(false);
+  const [booting, setBooting] = useState(true);
+
+  /**
+   * Restore the last session before showing anything. Rendering the empty
+   * default project first and swapping it a moment later reads as data loss,
+   * even though it isn't.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    void loadSession()
+      .then((session) => {
+        if (cancelled || !session) return;
+        const store = useStore.getState();
+        store.loadProject(session.project);
+        if (session.ui) store.setUi(session.ui);
+        if (session.lost.length) {
+          store.notify(`Couldn't restore audio for ${session.lost.join(', ')}`);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (cancelled) return;
+        setBooting(false);
+        setShowTour(!tourWasSeen());
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /**
+   * Autosave, debounced. Encoding is cached per source, so a save that follows
+   * a knob tweak is just the JSON.
+   */
+  useEffect(() => {
+    if (booting) return;
+    let timer: number | undefined;
+    let failed = false;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const s = useStore.getState();
+        void saveSession(s.project, {
+          view: s.view,
+          selectedTrackId: s.selectedTrackId,
+          selectedSourceId: s.selectedSourceId,
+          playMode: s.playMode,
+        }).catch(() => {
+          if (failed) return;
+          failed = true;
+          useStore.getState().notify('Session too large to save automatically');
+        });
+      }, 1200);
+    };
+    schedule();
+    const unsub = useStore.subscribe((s, prev) => {
+      if (s.project !== prev.project || s.view !== prev.view) schedule();
+    });
+    return () => {
+      unsub();
+      window.clearTimeout(timer);
+    };
+  }, [booting]);
 
   // Keep the engine's copy of the project in step with the store.
   useEffect(() => {
@@ -135,6 +200,17 @@ export default function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  if (booting) {
+    return (
+      <div className="flex h-full items-center justify-center bg-ink-950">
+        <div className="fade-in flex items-center gap-2.5 text-ink-400">
+          <Logo size={26} />
+          <span className="display text-sm">Happy Chopper</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col bg-ink-950">

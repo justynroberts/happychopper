@@ -207,7 +207,7 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
       <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
         {project.sources.length === 0 && !showKits && (
           <p className="mt-6 px-1 text-center text-[11px] leading-relaxed text-ink-500">
-            Drop a WAV or MP3 here. WavChop detects the tempo, finds the downbeat and chops it to
+            Drop a WAV or MP3 here. Happy Chopper detects the tempo, finds the downbeat and chops it to
             the grid — or pick something from the breaks library above.
           </p>
         )}

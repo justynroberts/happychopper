@@ -21,7 +21,7 @@ export interface PackBreak {
   name: string;
   /** Filename inside `public/breaks/`. */
   file: string;
-  /** Known tempo. Omit and WavChop detects it on load. */
+  /** Known tempo. Omit and Happy Chopper detects it on load. */
   bpm?: number;
   /** Known length in bars. Omit and it's inferred from bpm and duration. */
   bars?: number;

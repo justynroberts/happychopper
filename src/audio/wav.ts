@@ -66,5 +66,5 @@ export function downloadBlob(blob: Blob, filename: string): void {
 }
 
 export function safeName(s: string): string {
-  return s.replace(/[^a-z0-9\-_ ]/gi, '').trim().replace(/\s+/g, '-') || 'wavchop';
+  return s.replace(/[^a-z0-9\-_ ]/gi, '').trim().replace(/\s+/g, '-') || 'happy-chopper';
 }

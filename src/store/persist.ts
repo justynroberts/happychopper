@@ -6,12 +6,14 @@ import { getSample } from '../audio/registry';
 import type { Project } from '../types';
 
 /**
- * Project files (`.wavchop`) are JSON with every source's audio embedded as a
+ * Project files (`.chop`) are JSON with every source's audio embedded as a
  * base64 16-bit WAV. Self-contained beats small — you can hand someone a file
  * and they hear the same thing.
  */
 
-const MAGIC = 'wavchop-project';
+const MAGIC = 'happychopper-project';
+/** Files written before the rename. Still perfectly valid. */
+const LEGACY_MAGIC = 'wavchop-project';
 
 interface Bundle {
   magic: string;
@@ -51,7 +53,9 @@ export async function serializeProject(project: Project): Promise<Blob> {
 export async function deserializeProject(file: File): Promise<Project> {
   const text = await file.text();
   const bundle = JSON.parse(text) as Bundle;
-  if (bundle.magic !== MAGIC) throw new Error('Not a WavChop project file');
+  if (bundle.magic !== MAGIC && bundle.magic !== LEGACY_MAGIC) {
+    throw new Error('Not a Happy Chopper project file');
+  }
   const ctx = audioCtx();
   for (const [id, b64] of Object.entries(bundle.audio ?? {})) {
     const bytes = fromBase64(b64);

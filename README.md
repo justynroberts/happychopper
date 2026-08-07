@@ -1,6 +1,6 @@
-# WavChop
+# Happy Chopper
 
-A browser-based beat slicer and pattern studio. Drop in a loop, and WavChop works out
+A browser-based beat slicer and pattern studio. Drop in a loop, and Happy Chopper works out
 its tempo, finds the downbeat and cuts it to the grid. Rearrange the slices, reverse
 them, stutter them, thin them out — then point that same pattern at a completely
 different loop and hear it re-chopped. Stack four tracks, arrange them into scenes,
@@ -13,6 +13,10 @@ npm install
 npm run dev     # http://localhost:5921
 ```
 
+Your session is saved as you work and comes back on refresh — project, patterns,
+arrangement and the loops themselves, audio included. **New project** in the top bar
+clears it.
+
 First run walks you through it: pull a loop out of a track, chop it, play it,
 rearrange the slices, then let the presets loose. It follows what you actually do
 rather than what it told you to, so you can wander off and it keeps up. The
@@ -24,7 +28,7 @@ half-time, big beat and disco, from 82 to 172 BPM. Load several onto different t
 
 ## What it does
 
-**Find loops in a track** — Load a whole song and WavChop locks a bar grid across
+**Find loops in a track** — Load a whole song and Happy Chopper locks a bar grid across
 the entire thing, then ranks every bar-aligned window by how strongly it repeats.
 Pick 1, 2, 4, 8 or 16 bars, then drag the region along the waveform — snapping to a
 bar, half a bar or a single beat — preview it looping, and send it to the library, or
@@ -86,7 +90,7 @@ specific pattern, or stays silent.
 **Bounce and export** — Resample any track's pattern back into the loop library and chop
 that. Export the full arrangement or a looped pattern as 16/24-bit PCM or 32-bit float
 at 44.1, 48 or 96 kHz, as a mixdown or as per-track stems. Save the project as a
-self-contained `.wavchop` file with the audio embedded.
+self-contained `.chop` file with the audio embedded.
 
 ## Keyboard
 
@@ -103,7 +107,7 @@ self-contained `.wavchop` file with the audio embedded.
 ## Notes
 
 Loop import and track import use different tempo detectors, because they're different
-problems. For a short loop, WavChop weights candidates by how cleanly they divide the
+problems. For a short loop, Happy Chopper weights candidates by how cleanly they divide the
 file into whole bars — that's what tells a beat from a 1.5-beat lag. For a whole track
 it scores candidate tempi by how consistently a beat grid lands on onsets, refining
 over a widening window until the error is around a thousandth of a BPM, which is what

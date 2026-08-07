@@ -1,5 +1,5 @@
 /**
- * WavChop data model.
+ * Happy Chopper data model.
  *
  * Everything the user builds is plain, serialisable data (`Project`). Audio
  * sample data lives outside the store in the sample registry (see

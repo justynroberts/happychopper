@@ -1,5 +1,6 @@
 import {
   Download,
+  FilePlus2,
   FolderOpen,
   GraduationCap,
   Keyboard,
@@ -15,8 +16,11 @@ import { loopLength } from '../audio/sequencer';
 import { downloadBlob, safeName } from '../audio/wav';
 import { TapTempo } from '../lib/audition';
 import { useBeat } from '../lib/hooks';
+import { createProject } from '../store/defaults';
 import { deserializeProject, serializeProject } from '../store/persist';
+import { clearSession } from '../store/session';
 import { useStore, type View } from '../store/useStore';
+import { Logo } from './Logo';
 import { Meter } from './ui/Meter';
 import { NumberField, Segmented } from './ui/Controls';
 
@@ -54,21 +58,14 @@ export function TopBar({
 
   const save = async () => {
     const blob = await serializeProject(project);
-    downloadBlob(blob, `${safeName(project.name)}.wavchop`);
+    downloadBlob(blob, `${safeName(project.name)}.chop`);
     store.notify('Project saved');
   };
 
   return (
     <header className="flex items-center gap-3 border-b border-ink-700 bg-ink-900 px-3 py-2">
       <div className="flex items-center gap-2">
-        <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden>
-          <g fill="#8b5cf6">
-            <rect x="5" y="13" width="3" height="6" rx="1.5" />
-            <rect x="11" y="8" width="3" height="16" rx="1.5" />
-            <rect x="17" y="11" width="3" height="10" rx="1.5" />
-            <rect x="23" y="6" width="3" height="20" rx="1.5" />
-          </g>
-        </svg>
+        <Logo size={22} />
         <input
           className="display w-28 bg-transparent text-base outline-none"
           value={project.name}
@@ -169,13 +166,27 @@ export function TopBar({
         <button className="btn btn-icon" title="Keyboard shortcuts" onClick={onShortcuts}>
           <Keyboard size={13} />
         </button>
-        <button className="btn" title="Open a .wavchop project" onClick={() => fileRef.current?.click()}>
+        <button
+          className="btn btn-icon"
+          title="New project — clears the saved session"
+          onClick={() => {
+            if (!confirm('Start a new project? The current one will be cleared.')) return;
+            engine.stop();
+            void clearSession();
+            store.loadProject(createProject());
+            store.setUi({ view: 'chop', selectedTrackId: null, selectedSourceId: null, selectedSteps: [] });
+            store.notify('New project');
+          }}
+        >
+          <FilePlus2 size={13} />
+        </button>
+        <button className="btn" title="Open a .chop project" onClick={() => fileRef.current?.click()}>
           <FolderOpen size={13} />
         </button>
         <input
           ref={fileRef}
           type="file"
-          accept=".wavchop,application/json"
+          accept=".chop,.wavchop,application/json"
           hidden
           onChange={async (e) => {
             const file = e.target.files?.[0];

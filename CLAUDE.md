@@ -196,7 +196,7 @@ weights each candidate by two priors:
 2. **`loopFit`** — how cleanly the tempo divides the file into whole bars.
 
 The second prior is the one doing the heavy lifting and it is an assumption a
-general tempo tracker isn't allowed to make: WavChop only ever sees loops.
+general tempo tracker isn't allowed to make: Happy Chopper only ever sees loops.
 Autocorrelation alone cannot separate a beat from a 1.5-beat lag on steady
 material; whole-bar fit can. Both priors are soft — misdetection is expected
 occasionally, which is why the UI puts ×2, ÷2, tap tempo and re-detect one click
@@ -305,6 +305,21 @@ original chops so well, and it's what makes bar-level presets worth having.
 `kit.room` adds early reflections and a short dark tail. Those breaks were cut
 live in a room, and that bleed is part of why slices sit together when you
 rearrange them.
+
+### Two kinds of saving
+
+- **`store/session.ts`** — invisible autosave to IndexedDB, restored on refresh.
+  IndexedDB rather than localStorage because the audio has to come with it and two
+  loops blow the 5 MB budget. Audio is stored as 16-bit WAV bytes (structured
+  cloneable, no base64 inflation) and encodings are cached per source id, since
+  samples never change after import — only their metadata does. `App` restores
+  before its first render: showing the empty default project and swapping it a
+  moment later reads as data loss.
+- **`store/persist.ts`** — the explicit "save a `.chop` file" flow. Reads the old
+  `wavchop-project` magic as well as the current one.
+
+Autosave means the app can never be empty again unless something clears it, which
+is why **New project** exists in the top bar. Removing it would trap people.
 
 ### Tutorial
 
