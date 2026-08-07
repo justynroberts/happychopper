@@ -246,7 +246,7 @@ export function ChopView() {
               onMouseEnter={() => setHoverSlice(i)}
               onMouseLeave={() => setHoverSlice(-1)}
               onClick={() => auditionSlice(source, i)}
-              className="mono rounded-md border border-ink-700 bg-ink-850 py-2 text-[10px] text-ink-300 transition-colors hover:border-acid-500 hover:bg-acid-500/10 hover:text-acid-400 active:scale-95"
+              className="mono rounded-md border border-ink-700 bg-ink-850 py-2 text-[10px] text-ink-300 transition-colors hover:border-volt-500 hover:bg-volt-500/10 hover:text-volt-400 active:scale-95"
               style={
                 i % source.division === 0
                   ? { borderColor: `${source.color}66`, color: source.color }

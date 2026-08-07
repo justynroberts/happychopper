@@ -6,6 +6,7 @@ import { LoopFinder } from './components/LoopFinder';
 import { MixView } from './components/MixView';
 import { SequenceView } from './components/SequenceView';
 import { Shortcuts } from './components/Shortcuts';
+import { Tutorial, tourWasSeen } from './components/Tutorial';
 import { SongView } from './components/SongView';
 import { SourceLibrary } from './components/SourceLibrary';
 import { TopBar } from './components/TopBar';
@@ -20,6 +21,7 @@ export default function App() {
   const [showExport, setShowExport] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showFinder, setShowFinder] = useState(false);
+  const [showTour, setShowTour] = useState(() => !tourWasSeen());
 
   // Keep the engine's copy of the project in step with the store.
   useEffect(() => {
@@ -136,7 +138,11 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col bg-ink-950">
-      <TopBar onExport={() => setShowExport(true)} onShortcuts={() => setShowShortcuts(true)} />
+      <TopBar
+        onExport={() => setShowExport(true)}
+        onShortcuts={() => setShowShortcuts(true)}
+        onTour={() => setShowTour(true)}
+      />
 
       <div className="flex min-h-0 flex-1">
         <SourceLibrary onFindLoops={() => setShowFinder(true)} />
@@ -150,12 +156,13 @@ export default function App() {
 
       <TrackStrip />
 
+      {showTour && <Tutorial onClose={() => setShowTour(false)} />}
       {showFinder && <LoopFinder onClose={() => setShowFinder(false)} />}
       {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
       {showShortcuts && <Shortcuts onClose={() => setShowShortcuts(false)} />}
 
       {toast && (
-        <div className="rise pointer-events-none fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-acid-500/40 bg-ink-850/95 px-3.5 py-2 text-[11px] text-acid-400 shadow-lg backdrop-blur">
+        <div className="rise pointer-events-none fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-volt-500/40 bg-ink-850/95 px-3.5 py-2 text-[11px] text-volt-400 shadow-lg backdrop-blur">
           {toast}
         </div>
       )}

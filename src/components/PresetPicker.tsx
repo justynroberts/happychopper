@@ -73,7 +73,7 @@ export function PresetMenu({
                   key={preset.id}
                   title={preset.description}
                   onClick={() => onApply(preset)}
-                  className="rounded-md border border-ink-700 bg-ink-900 px-2 py-1.5 text-left transition-colors hover:border-acid-500 hover:bg-acid-500/10"
+                  className="rounded-md border border-ink-700 bg-ink-900 px-2 py-1.5 text-left transition-colors hover:border-volt-500 hover:bg-volt-500/10"
                 >
                   <div className="truncate text-[11px] font-medium">{preset.name}</div>
                   <div className="truncate text-[9px] leading-tight text-ink-500">

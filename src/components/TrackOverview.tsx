@@ -127,7 +127,7 @@ export function TrackOverview({
     }
 
     // Selection edges last, so they sit above everything.
-    ctx.fillStyle = '#06d6a0';
+    ctx.fillStyle = '#8b5cf6';
     ctx.fillRect(sx - 1, 0, 2, h);
     ctx.fillRect(ex - 1, 0, 2, h);
 

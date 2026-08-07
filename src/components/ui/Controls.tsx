@@ -22,7 +22,7 @@ export function Segmented<T extends string>({
           className={clsx(
             'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors',
             value === o.value
-              ? 'bg-acid-500/20 text-acid-400 shadow-[inset_0_0_0_1px_rgba(6,214,160,0.4)]'
+              ? 'bg-volt-500/20 text-volt-400 shadow-[inset_0_0_0_1px_rgba(6,214,160,0.4)]'
               : 'text-ink-300 hover:text-ink-100 hover:bg-ink-700',
           )}
         >

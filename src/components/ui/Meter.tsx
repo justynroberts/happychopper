@@ -45,9 +45,9 @@ export function Meter({
       ctx.fillRect(0, 0, w, h);
 
       const grad = ctx.createLinearGradient(0, vertical ? h : 0, vertical ? 0 : w, 0);
-      grad.addColorStop(0, '#06d6a0');
-      grad.addColorStop(0.7, '#ffd166');
-      grad.addColorStop(1, '#f72585');
+      grad.addColorStop(0, '#8b5cf6');
+      grad.addColorStop(0.7, '#fbbf24');
+      grad.addColorStop(1, '#ff2d95');
       ctx.fillStyle = grad;
       if (vertical) ctx.fillRect(0, h - level * h, w, level * h);
       else ctx.fillRect(0, 0, level * w, h);

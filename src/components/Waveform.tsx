@@ -104,7 +104,7 @@ export function Waveform({
     }
 
     // Downbeat / offset marker
-    ctx.fillStyle = '#ffd166';
+    ctx.fillStyle = '#fbbf24';
     ctx.fillRect(xOf(source.offset) - 1, 0, 2, h);
   }, [source, activeSlice, showTransients]);
 

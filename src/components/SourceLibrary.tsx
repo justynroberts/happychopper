@@ -76,7 +76,7 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
     <div
       className={clsx(
         'flex h-full w-60 shrink-0 flex-col gap-2 border-r border-ink-700 bg-ink-900 p-3 transition-colors',
-        dragOver && 'bg-acid-500/5 ring-1 ring-inset ring-acid-500/40',
+        dragOver && 'bg-volt-500/5 ring-1 ring-inset ring-volt-500/40',
       )}
       onDragOver={(e) => {
         e.preventDefault();
@@ -110,7 +110,7 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
         }}
       />
 
-      <button className="btn justify-center" onClick={onFindLoops}>
+      <button className="btn justify-center" data-tour="find-loops" onClick={onFindLoops}>
         <Scissors size={12} />
         Find loops in a track
       </button>
@@ -129,14 +129,15 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
 
       {showKits && (
         <div className="rise max-h-64 space-y-1 overflow-y-auto rounded-lg border border-ink-700 bg-ink-850 p-1">
-          {DEMO_KITS.map((kit) => (
+          {DEMO_KITS.map((kit, i) => (
             <button
               key={kit.id}
               onClick={() => loadKit(kit)}
-              className="group w-full rounded-md px-2 py-1.5 text-left transition-colors hover:bg-acid-500/10"
+              style={{ '--i': i } as React.CSSProperties}
+              className="slide-in group w-full rounded-md px-2 py-1.5 text-left transition-colors hover:translate-x-0.5 hover:bg-volt-500/10"
             >
               <div className="flex items-baseline gap-1.5">
-                <span className="flex-1 truncate text-[11px] font-medium group-hover:text-acid-400">
+                <span className="flex-1 truncate text-[11px] font-medium group-hover:text-volt-400">
                   {kit.name}
                 </span>
                 <span className="mono text-[9px] text-ink-400">{kit.bpm}</span>
@@ -165,7 +166,7 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
               className={clsx(
                 'group cursor-pointer rounded-lg border px-2 py-1.5 transition-colors',
                 active
-                  ? 'border-acid-500/60 bg-acid-500/10'
+                  ? 'border-volt-500/60 bg-volt-500/10'
                   : 'border-ink-700 bg-ink-850 hover:border-ink-500',
               )}
             >

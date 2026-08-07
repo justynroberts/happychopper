@@ -4,7 +4,7 @@ import { audioCtx } from './context';
 import { putSample } from './registry';
 import { buildSliceEdges, inferBars } from './slice';
 
-const PALETTE = ['#06d6a0', '#4cc9f0', '#f72585', '#ffd166', '#b388ff', '#ff7b54'];
+const PALETTE = ['#ff2d95', '#38bdf8', '#fbbf24', '#5eead4', '#a78bfa', '#fb7185'];
 
 let colorCursor = 0;
 export function nextColor(): string {

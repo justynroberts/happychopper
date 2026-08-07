@@ -235,15 +235,15 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
   return (
     <div
       data-modal-open
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
       onClick={onClose}
     >
       <div
-        className="panel rise flex max-h-full w-[min(96rem,96vw)] flex-col gap-3 overflow-y-auto p-4"
+        className="panel zoom-in flex max-h-full w-[min(96rem,96vw)] flex-col gap-3 overflow-y-auto p-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
-          <Scissors size={15} className="text-acid-500" />
+          <Scissors size={15} className="text-volt-500" />
           <h2 className="display text-sm">Find loops in a track</h2>
           <span className="mono text-[11px] text-ink-400">
             {buffer ? `${name} · ${timecode(duration)}` : 'Load a full song and pull loops out of it'}
@@ -352,12 +352,12 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
         {progress && (
           <div className="space-y-1.5 py-6">
             <div className="flex items-center gap-2 text-[11px] text-ink-300">
-              <Loader2 size={13} className="animate-spin text-acid-500" />
+              <Loader2 size={13} className="animate-spin text-volt-500" />
               {progress.stage}…
             </div>
             <div className="h-1 overflow-hidden rounded-full bg-ink-700">
               <div
-                className="h-full bg-acid-500 transition-[width] duration-150"
+                className="shimmer h-full bg-volt-500 transition-[width] duration-150"
                 style={{ width: `${Math.round(progress.fraction * 100)}%` }}
               />
             </div>
@@ -450,7 +450,7 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
                       className={clsx(
                         'rounded-lg border px-2 py-1.5 text-left transition-colors',
                         active
-                          ? 'border-acid-500 bg-acid-500/10'
+                          ? 'border-volt-500 bg-volt-500/10'
                           : 'border-ink-700 bg-ink-850 hover:border-ink-500',
                       )}
                     >

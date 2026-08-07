@@ -276,9 +276,31 @@ generated, so guessing would be theatre. Detection only runs on real imports.
 
 ## UI conventions
 
-Dark Uber-style theme. Outfit for UI text (it stays readable at the 9–11px this
-interface leans on), Bricolage Grotesque via the `.display` class for the app title,
-modal headings and `.label` caps, DM Mono for anything numeric. Tailwind v4 with the palette defined in `@theme` in `src/index.css`; use
+Dark theme on an electric-violet accent. Outfit for UI text (it stays readable at
+the 9–11px this interface leans on), Bricolage Grotesque via the `.display` class
+for the app title, modal headings and `.label` caps, DM Mono for anything numeric.
+
+Accent lives entirely in the `volt-*` tokens in `src/index.css` — changing the
+theme is three values there plus the handful of canvas fill strings that can't
+read CSS variables (`TrackOverview`, `Meter`, `Knob`, `Waveform`). Track and
+source colours are separate palettes in `store/defaults.ts` and `audio/decode.ts`,
+deliberately kept clear of the accent so a selected track never reads as "active
+UI".
+
+Animation classes are all in `index.css` (`pop`, `rise`, `hit`, `breathe`,
+`shimmer`, `slide-in`, `zoom-in`, `fade-in`, `spotlight`, `wiggle`), transform and
+opacity only so nothing can cost a frame while the scheduler is running, and all
+disabled under `prefers-reduced-motion`.
+
+### Tutorial
+
+`components/Tutorial.tsx`. Steps carry a `done` predicate and completion
+**latches** — two reasons. Some conditions stop holding (the loop finder's fails
+the moment you close it), and people don't follow instructions in order: load a
+break from the library instead of opening the finder and the tour has to notice
+you're already past that step rather than waiting forever. Steps with no `done`
+are things to read and wait for Next; Back sets `paused` so auto-advance stops
+fighting you. Anchors are `data-tour` attributes — grep before renaming one. Tailwind v4 with the palette defined in `@theme` in `src/index.css`; use
 the `ink-*` / `acid-*` tokens and the `.btn` / `.field` / `.label` / `.panel`
 component classes rather than re-deriving colours. Knobs are vertical-drag
 (`components/ui/Knob.tsx`), shift for fine, double-click to reset.

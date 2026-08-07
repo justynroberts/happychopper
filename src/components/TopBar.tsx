@@ -1,6 +1,7 @@
 import {
   Download,
   FolderOpen,
+  GraduationCap,
   Keyboard,
   Play,
   Redo2,
@@ -26,7 +27,15 @@ const VIEWS: { value: View; label: string }[] = [
   { value: 'mix', label: 'Mix' },
 ];
 
-export function TopBar({ onExport, onShortcuts }: { onExport: () => void; onShortcuts: () => void }) {
+export function TopBar({
+  onExport,
+  onShortcuts,
+  onTour,
+}: {
+  onExport: () => void;
+  onShortcuts: () => void;
+  onTour: () => void;
+}) {
   const project = useStore((s) => s.project);
   const view = useStore((s) => s.view);
   const playMode = useStore((s) => s.playMode);
@@ -53,7 +62,7 @@ export function TopBar({ onExport, onShortcuts }: { onExport: () => void; onShor
     <header className="flex items-center gap-3 border-b border-ink-700 bg-ink-900 px-3 py-2">
       <div className="flex items-center gap-2">
         <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden>
-          <g fill="#06d6a0">
+          <g fill="#8b5cf6">
             <rect x="5" y="13" width="3" height="6" rx="1.5" />
             <rect x="11" y="8" width="3" height="16" rx="1.5" />
             <rect x="17" y="11" width="3" height="10" rx="1.5" />
@@ -67,9 +76,9 @@ export function TopBar({ onExport, onShortcuts }: { onExport: () => void; onShor
         />
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1" data-tour="transport">
         <button
-          className={`btn ${playing ? 'btn-active' : 'btn-primary'}`}
+          className={`btn ${playing ? 'btn-active breathe' : 'btn-primary'}`}
           onClick={() => {
             if (playing) {
               engine.stop();
@@ -99,7 +108,7 @@ export function TopBar({ onExport, onShortcuts }: { onExport: () => void; onShor
       </div>
 
       <div className="mono flex items-baseline gap-1 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1 text-sm tabular-nums">
-        <span className="text-acid-400">{String(bar).padStart(2, '0')}</span>
+        <span className="text-volt-400">{String(bar).padStart(2, '0')}</span>
         <span className="text-ink-600">.</span>
         <span>{beatInBar}</span>
         <span className="text-ink-600">.</span>
@@ -154,6 +163,9 @@ export function TopBar({ onExport, onShortcuts }: { onExport: () => void; onShor
         <button className="btn btn-icon" title="Redo (⇧⌘Z)" onClick={() => store.redo()}>
           <Redo2 size={13} />
         </button>
+        <button className="btn btn-icon wiggle" title="Take the tour" onClick={onTour}>
+          <GraduationCap size={13} />
+        </button>
         <button className="btn btn-icon" title="Keyboard shortcuts" onClick={onShortcuts}>
           <Keyboard size={13} />
         </button>
@@ -180,7 +192,7 @@ export function TopBar({ onExport, onShortcuts }: { onExport: () => void; onShor
         <button className="btn" title="Save project" onClick={() => void save()}>
           <Save size={13} />
         </button>
-        <button className="btn btn-primary" onClick={onExport}>
+        <button className="btn btn-primary" data-tour="export" onClick={onExport}>
           <Download size={13} />
           Export
         </button>

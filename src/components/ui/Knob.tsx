@@ -27,7 +27,7 @@ export function Knob({
   format,
   curve = 1,
   bipolar = false,
-  color = '#06d6a0',
+  color = '#8b5cf6',
   size = 38,
   onChange,
   onCommit,

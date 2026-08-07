@@ -62,7 +62,7 @@ export function SongView() {
                 <input
                   className={clsx(
                     'field w-full',
-                    activeScene === i && 'border-acid-500 text-acid-400',
+                    activeScene === i && 'border-volt-500 text-volt-400',
                   )}
                   value={scene.name}
                   onChange={(e) => store.updateScene(scene.id, { name: e.target.value })}
@@ -153,7 +153,7 @@ export function SongView() {
               key={scene.id}
               className={clsx(
                 'flex items-center justify-center text-[10px] font-medium transition-colors',
-                activeScene === i ? 'bg-acid-500/30 text-acid-400' : 'bg-ink-800 text-ink-400',
+                activeScene === i ? 'bg-volt-500/30 text-volt-400' : 'bg-ink-800 text-ink-400',
               )}
               style={{ flex: scene.bars }}
               title={`${scene.name} · ${scene.bars} bars`}

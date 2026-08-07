@@ -88,7 +88,7 @@ export function MixView() {
               value={track.sends.reverb}
               min={0}
               max={1}
-              color="#4cc9f0"
+              color="#38bdf8"
               format={(v) => `${Math.round(v * 100)}`}
               onChange={(v) =>
                 store.updateTrack(track.id, { sends: { ...track.sends, reverb: v } })
@@ -99,7 +99,7 @@ export function MixView() {
               value={track.sends.delay}
               min={0}
               max={1}
-              color="#b388ff"
+              color="#a78bfa"
               format={(v) => `${Math.round(v * 100)}`}
               onChange={(v) => store.updateTrack(track.id, { sends: { ...track.sends, delay: v } })}
             />
@@ -145,8 +145,8 @@ export function MixView() {
         </div>
       ))}
 
-      <div className="flex w-44 shrink-0 flex-col gap-2 rounded-xl border border-acid-500/40 bg-ink-900 p-2.5">
-        <div className="text-[11px] font-semibold text-acid-400">Master</div>
+      <div className="flex w-44 shrink-0 flex-col gap-2 rounded-xl border border-volt-500/40 bg-ink-900 p-2.5">
+        <div className="text-[11px] font-semibold text-volt-400">Master</div>
         <div className="grid grid-cols-2 gap-y-2">
           <Knob
             label="Volume"
@@ -169,7 +169,7 @@ export function MixView() {
             value={project.master.reverbSize}
             min={0.2}
             max={6}
-            color="#4cc9f0"
+            color="#38bdf8"
             format={(v) => `${v.toFixed(1)}s`}
             onChange={(v) => store.set((p) => void (p.master.reverbSize = v))}
           />
@@ -178,7 +178,7 @@ export function MixView() {
             value={project.master.reverbDecay}
             min={0.5}
             max={8}
-            color="#4cc9f0"
+            color="#38bdf8"
             format={(v) => v.toFixed(1)}
             onChange={(v) => store.set((p) => void (p.master.reverbDecay = v))}
           />
@@ -188,7 +188,7 @@ export function MixView() {
             min={0.0625}
             max={4}
             curve={2}
-            color="#b388ff"
+            color="#a78bfa"
             format={(v) => `${v.toFixed(2)}b`}
             onChange={(v) => store.set((p) => void (p.master.delayTime = v))}
           />
@@ -197,7 +197,7 @@ export function MixView() {
             value={project.master.delayFeedback}
             min={0}
             max={0.92}
-            color="#b388ff"
+            color="#a78bfa"
             format={(v) => `${Math.round(v * 100)}%`}
             onChange={(v) => store.set((p) => void (p.master.delayFeedback = v))}
           />

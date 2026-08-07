@@ -1,7 +1,7 @@
 import { uid } from '../audio/decode';
 import type { Division, Pattern, Project, Scene, Step, Track } from '../types';
 
-export const TRACK_COLORS = ['#06d6a0', '#4cc9f0', '#f72585', '#ffd166'];
+export const TRACK_COLORS = ['#ff2d95', '#38bdf8', '#fbbf24', '#5eead4'];
 
 export function makeStep(slice: number): Step {
   return {

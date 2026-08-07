@@ -241,6 +241,7 @@ export function SequenceView() {
             }}
           />
 
+          <span data-tour="presets" className="contents" />
           <Popover
             label="Presets"
             icon={<Sparkles size={12} />}

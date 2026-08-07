@@ -438,7 +438,7 @@ export const useStore = create<StoreState>((setState, getState) => {
           patternId: null,
           mute: false,
           solo: false,
-          color: ['#06d6a0', '#4cc9f0', '#f72585', '#ffd166', '#b388ff', '#ff7b54'][idx % 6],
+          color: ['#ff2d95', '#38bdf8', '#fbbf24', '#5eead4', '#a78bfa', '#fb7185'][idx % 6],
         } as Track;
         p.tracks.push(t);
       }),

@@ -60,6 +60,7 @@ export function PatternGrid({
 
   return (
     <div
+      data-tour="pattern-grid"
       className="grid gap-1 select-none"
       style={{ gridTemplateColumns: `repeat(${Math.min(16, stepsPerBar)}, minmax(0,1fr))` }}
       onPointerUp={handleUp}
@@ -111,9 +112,10 @@ export function PatternGrid({
               rest
                 ? 'border-dashed border-ink-600 bg-ink-900/60'
                 : 'border-ink-600 bg-ink-800 hover:border-ink-400',
-              isSel && 'ring-2 ring-acid-500 ring-offset-1 ring-offset-ink-950',
+              isSel && 'ring-2 ring-volt-500 ring-offset-1 ring-offset-ink-950',
+              playing && 'hit',
               step.mute && 'opacity-35',
-              dragOver === i && dragFrom !== null && dragFrom !== i && 'border-acid-400 bg-acid-500/20',
+              dragOver === i && dragFrom !== null && dragFrom !== i && 'border-volt-400 bg-volt-500/20',
               dragFrom === i && 'scale-95 opacity-70',
             )}
             style={

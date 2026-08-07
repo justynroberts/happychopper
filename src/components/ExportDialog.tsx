@@ -53,11 +53,11 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       onClick={onClose}
     >
       <div
-        className="panel rise w-[26rem] space-y-4 p-4"
+        className="panel zoom-in w-[26rem] space-y-4 p-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -123,7 +123,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               type="checkbox"
               checked={stems}
               onChange={(e) => setStems(e.target.checked)}
-              className="accent-acid-500"
+              className="accent-volt-500"
             />
             Export separate stems (one WAV per track)
           </label>

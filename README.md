@@ -13,6 +13,11 @@ npm install
 npm run dev     # http://localhost:5921
 ```
 
+First run walks you through it: pull a loop out of a track, chop it, play it,
+rearrange the slices, then let the presets loose. It follows what you actually do
+rather than what it told you to, so you can wander off and it keeps up. The
+mortarboard in the top bar replays it.
+
 No audio to hand? Open **Breaks library** in the left rail — eight synthesised breaks
 covering boom bap, jungle, house, trap, funk, half-time, big beat and disco, from 82 to
 172 BPM. Load several onto different tracks and start swapping patterns between them.
