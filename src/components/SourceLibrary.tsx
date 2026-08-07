@@ -65,8 +65,11 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
       const bpb = useStore.getState().project.beatsPerBar;
       const { meta } = registerBuffer(renderKit(kit), kit.name, bpb, { bpm: kit.bpm });
       place(meta);
+      // A kit's tempo and grid are known, so there's nothing to check in the
+      // chop view — go straight to where you'd actually play with it.
+      setUi({ view: 'sequence' });
     },
-    [place],
+    [place, setUi],
   );
 
   return (

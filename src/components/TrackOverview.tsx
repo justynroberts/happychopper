@@ -93,7 +93,7 @@ export function TrackOverview({
     if (barSec > 0) {
       const pxPerBar = xOf(barSec) - xOf(0);
       const stride = Math.max(1, Math.pow(2, Math.ceil(Math.log2(16 / Math.max(0.01, pxPerBar)))));
-      ctx.font = '9px "Spline Sans Mono", monospace';
+      ctx.font = '9px "DM Mono", monospace';
       for (let bar = 0; ; bar += stride) {
         const t = offset + bar * barSec;
         if (t > duration) break;

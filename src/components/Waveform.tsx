@@ -81,7 +81,7 @@ export function Waveform({
       }
     } else {
       ctx.fillStyle = '#3c4753';
-      ctx.font = '12px "Space Grotesk", sans-serif';
+      ctx.font = '12px "Outfit", sans-serif';
       ctx.fillText('audio not loaded', 12, h / 2);
     }
 
@@ -98,7 +98,7 @@ export function Waveform({
       ctx.fillRect(x, 0, isBeat ? 1.5 : 1, h);
       if (isBeat && i + 1 < edges.length) {
         ctx.fillStyle = 'rgba(230,235,239,0.45)';
-        ctx.font = '9px "Spline Sans Mono", monospace';
+        ctx.font = '9px "DM Mono", monospace';
         ctx.fillText(String(i), x + 3, 11);
       }
     }

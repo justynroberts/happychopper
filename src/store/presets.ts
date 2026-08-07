@@ -41,6 +41,45 @@ function base(ctx: PresetContext): Step[] {
 
 const stepsPerBar = (ctx: PresetContext) => Math.max(1, ctx.division * ctx.beatsPerBar);
 
+const barCount = (ctx: PresetContext) =>
+  Math.max(1, Math.floor(Math.max(1, ctx.length) / stepsPerBar(ctx)));
+
+/**
+ * Rebuilds the pattern playing bars in a different order.
+ *
+ * `order[i]` is the bar the arrangement should play at position `i`, so
+ * `[0, 1, 3, 2]` swaps the third and fourth bars. Bars keep their internal
+ * order; only the blocks move.
+ */
+function reorderBars(ctx: PresetContext, order: number[]): Step[] {
+  const s = base(ctx);
+  const per = stepsPerBar(ctx);
+  const source = s.map((st) => st.slice);
+  s.forEach((st, i) => {
+    const bar = Math.floor(i / per);
+    const within = i % per;
+    const from = (order[bar] ?? bar) * per + within;
+    st.slice = source[from] ?? st.slice;
+  });
+  return s;
+}
+
+/** Rearranges the steps inside every bar the same way. */
+function reorderWithinBars(ctx: PresetContext, order: number[]): Step[] {
+  const s = base(ctx);
+  const per = stepsPerBar(ctx);
+  const source = s.map((st) => st.slice);
+  s.forEach((st, i) => {
+    const barStart = Math.floor(i / per) * per;
+    const within = i % per;
+    const from = barStart + (order[within % order.length] ?? within);
+    st.slice = source[from] ?? st.slice;
+  });
+  return s;
+}
+
+const identityBars = (ctx: PresetContext) => Array.from({ length: barCount(ctx) }, (_, i) => i);
+
 export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'straight',
@@ -190,6 +229,150 @@ export const PATTERN_PRESETS: PatternPreset[] = [
       const slices = Math.max(1, ctx.slices);
       s.forEach((st, i) => {
         if (i % 2 === 1) st.slice = Math.floor(Math.random() * slices);
+      });
+      return s;
+    },
+  },
+  {
+    id: 'swap-bars-3-4',
+    name: 'Swap bars 3 & 4',
+    group: 'Bars',
+    description: 'Plays 1 2 4 3 — the classic turnaround flip',
+    build: (ctx) => {
+      const order = identityBars(ctx);
+      if (order.length >= 4) [order[2], order[3]] = [order[3], order[2]];
+      return reorderBars(ctx, order);
+    },
+  },
+  {
+    id: 'swap-bars-1-2',
+    name: 'Swap bars 1 & 2',
+    group: 'Bars',
+    description: 'Plays 2 1 3 4 — starts you on the answer phrase',
+    build: (ctx) => {
+      const order = identityBars(ctx);
+      if (order.length >= 2) [order[0], order[1]] = [order[1], order[0]];
+      return reorderBars(ctx, order);
+    },
+  },
+  {
+    id: 'bar-rotate',
+    name: 'Rotate bars',
+    group: 'Bars',
+    description: 'Plays 2 3 4 1 — same bars, new downbeat',
+    build: (ctx) => {
+      const n = barCount(ctx);
+      return reorderBars(ctx, Array.from({ length: n }, (_, i) => (i + 1) % n));
+    },
+  },
+  {
+    id: 'last-bar-twice',
+    name: 'Last bar twice',
+    group: 'Bars',
+    description: 'Plays 1 2 4 4 — sits on the turnaround',
+    build: (ctx) => {
+      const order = identityBars(ctx);
+      if (order.length >= 2) order[order.length - 2] = order[order.length - 1];
+      return reorderBars(ctx, order);
+    },
+  },
+  {
+    id: 'first-bar-anchor',
+    name: 'Bar 1 every other',
+    group: 'Bars',
+    description: 'Plays 1 2 1 4 — keeps dragging you back to the top',
+    build: (ctx) => {
+      const order = identityBars(ctx);
+      for (let i = 2; i < order.length; i += 2) order[i] = 0;
+      return reorderBars(ctx, order);
+    },
+  },
+  {
+    id: 'bar-shuffle',
+    name: 'Shuffle bars',
+    group: 'Bars',
+    description: 'Whole bars dealt into a random order',
+    build: (ctx) => {
+      const order = identityBars(ctx);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      return reorderBars(ctx, order);
+    },
+  },
+  {
+    id: 'bars-backwards',
+    name: 'Bars backwards',
+    group: 'Bars',
+    description: 'Plays 4 3 2 1, each bar still running forwards',
+    build: (ctx) => reorderBars(ctx, identityBars(ctx).reverse()),
+  },
+  {
+    id: 'half-bar-swap',
+    name: 'Half-bar swap',
+    group: 'Bars',
+    description: 'Second half of every bar played first',
+    build: (ctx) => {
+      const per = stepsPerBar(ctx);
+      const half = Math.floor(per / 2);
+      return reorderWithinBars(
+        ctx,
+        Array.from({ length: per }, (_, i) => (i + half) % per),
+      );
+    },
+  },
+  {
+    id: 'junglify',
+    name: 'Junglify',
+    group: 'Bars',
+    description: 'Amen-style: quarters resequenced, offbeats flipped, roll to finish',
+    build: (ctx) => {
+      const per = stepsPerBar(ctx);
+      const q = Math.max(1, Math.floor(per / 4));
+      // Swap the middle two quarters of every bar — the move that turns a
+      // straight break into a jungle chop.
+      const within = Array.from({ length: per }, (_, i) => {
+        const quarter = Math.floor(i / q);
+        const off = i % q;
+        const mapped = quarter === 1 ? 2 : quarter === 2 ? 1 : quarter;
+        return mapped * q + off;
+      });
+      const s = reorderWithinBars(ctx, within);
+
+      s.forEach((st, i) => {
+        // Reverse the last sixteenth of every other beat.
+        if (i % (q * 2) === q * 2 - 1) st.reverse = true;
+        // Ghost the offbeats so the kick and snare carry.
+        if (i % 2 === 1) {
+          st.gain = 0.7;
+          st.gate = 0.75;
+        }
+      });
+
+      // Roll out of the final bar.
+      const tail = [3, 4];
+      tail.forEach((count, k) => {
+        const st = s[s.length - tail.length + k];
+        if (!st) return;
+        st.repeat = count;
+        st.repeatRamp = -0.5;
+        st.gain = 1;
+        st.gate = 1;
+      });
+      return s;
+    },
+  },
+  {
+    id: 'every-other-bar-reverse',
+    name: 'Every other bar reversed',
+    group: 'Bars',
+    description: 'Bars 2 and 4 play their slices backwards',
+    build: (ctx) => {
+      const s = base(ctx);
+      const per = stepsPerBar(ctx);
+      s.forEach((st, i) => {
+        if (Math.floor(i / per) % 2 === 1) st.reverse = true;
       });
       return s;
     },

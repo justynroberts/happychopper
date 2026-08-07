@@ -61,7 +61,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Export audio</h2>
+          <h2 className="display text-sm">Export audio</h2>
           <button className="btn btn-icon" onClick={onClose}>
             <X size={13} />
           </button>

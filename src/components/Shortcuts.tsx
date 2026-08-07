@@ -41,7 +41,7 @@ export function Shortcuts({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div className="panel rise w-[34rem] p-4" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Keyboard shortcuts</h2>
+          <h2 className="display text-sm">Keyboard shortcuts</h2>
           <button className="btn btn-icon" onClick={onClose}>
             <X size={13} />
           </button>

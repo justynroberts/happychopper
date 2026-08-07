@@ -61,7 +61,7 @@ export function TopBar({ onExport, onShortcuts }: { onExport: () => void; onShor
           </g>
         </svg>
         <input
-          className="w-28 bg-transparent text-sm font-semibold tracking-tight outline-none"
+          className="display w-28 bg-transparent text-base outline-none"
           value={project.name}
           onChange={(e) => store.set((p) => void (p.name = e.target.value), false)}
         />

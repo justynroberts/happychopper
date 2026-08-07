@@ -31,7 +31,7 @@ export function ChopView() {
       <div className="flex h-full items-center justify-center">
         <div className="max-w-sm text-center">
           <Scissors size={30} className="mx-auto mb-3 text-ink-600" />
-          <h2 className="text-base font-semibold">No loop selected</h2>
+          <h2 className="display text-base">No loop selected</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-400">
             Import a WAV or MP3 from the left rail. WavChop will detect its tempo, find the
             downbeat, chop it to the grid and drop it on a free track.

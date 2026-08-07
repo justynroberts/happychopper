@@ -76,6 +76,19 @@ Presets build from a straight base rather than layering onto the current steps, 
 a given preset always produces the same result. Transforms (`applyTransform`) are
 the layering mechanism.
 
+Bar-level presets go through `reorderBars` / `reorderWithinBars`, which take an
+order array — `[0, 1, 3, 2]` swaps bars 3 and 4. `junglify` is those two composed:
+swap the middle quarters of every bar, reverse the last sixteenth of alternate
+beats, ghost the offbeats, roll out of the final bar.
+
+### Sequence view chrome
+
+The sequence screen earns its complexity budget back by keeping shaping controls in
+`Popover` palettes rather than permanent rows — presets, transforms and the typed
+order were three stacked toolbars at one point and the grid had nowhere to live.
+Popovers deliberately **stay open when you click inside them**: these are used in
+bursts, and a menu that closes on every click doubles the click count.
+
 ### Slice crossfades — do not "simplify" this
 
 Each slice buffer carries `SLICE_XFADE` (3 ms) of the audio *before* it, reported
@@ -257,8 +270,9 @@ generated, so guessing would be theatre. Detection only runs on real imports.
 
 ## UI conventions
 
-Dark Uber-style theme, Space Grotesk for text, Spline Sans Mono for anything
-numeric. Tailwind v4 with the palette defined in `@theme` in `src/index.css`; use
+Dark Uber-style theme. Outfit for UI text (it stays readable at the 9–11px this
+interface leans on), Bricolage Grotesque via the `.display` class for the app title,
+modal headings and `.label` caps, DM Mono for anything numeric. Tailwind v4 with the palette defined in `@theme` in `src/index.css`; use
 the `ink-*` / `acid-*` tokens and the `.btn` / `.field` / `.label` / `.panel`
 component classes rather than re-deriving colours. Knobs are vertical-drag
 (`components/ui/Knob.tsx`), shift for fine, double-click to reset.

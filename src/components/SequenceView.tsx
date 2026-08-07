@@ -5,10 +5,12 @@ import {
   Dices,
   FlipHorizontal2,
   Layers,
+  ListOrdered,
   Plus,
   RotateCcw,
   RotateCw,
   Shuffle,
+  Sparkles,
   Trash2,
   Waves,
   Zap,
@@ -27,7 +29,8 @@ import {
 import type { Division } from '../types';
 import { OrderField } from './OrderField';
 import { PatternGrid } from './PatternGrid';
-import { PresetPicker } from './PresetPicker';
+import { PRESET_COUNT, PresetMenu, StraightButton } from './PresetPicker';
+import { Popover } from './ui/Popover';
 import { StepInspector } from './StepInspector';
 import { Field, NumberField, Select } from './ui/Controls';
 
@@ -222,33 +225,61 @@ export function SequenceView() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1 border-y border-ink-700 py-2">
-          {TRANSFORMS.map((t) => (
-            <button
-              key={t.op + t.label}
-              className="btn"
-              title={t.title}
-              onClick={() => store.transform(pattern.id, t.op)}
-            >
-              {t.icon}
-              {t.label}
-            </button>
-          ))}
+        {/* One toolbar row. Presets, shaping and the typed order all live in
+            palettes that stay open while you work, rather than three permanent
+            rows of controls competing with the grid. */}
+        <div className="flex flex-wrap items-center gap-1 border-y border-ink-700 py-2">
+          <StraightButton
+            color={track.color}
+            onApply={(preset) => {
+              store.applyPreset(pattern.id, preset.id);
+              setUi({ selectedSteps: [] });
+              store.notify(preset.name);
+            }}
+          />
+
+          <Popover
+            label="Presets"
+            icon={<Sparkles size={12} />}
+            badge={<span className="mono text-[9px] text-ink-400">{PRESET_COUNT}</span>}
+            width="w-[38rem]"
+          >
+            <PresetMenu
+              onApply={(preset) => {
+                store.applyPreset(pattern.id, preset.id);
+                setUi({ selectedSteps: [] });
+                store.notify(preset.name);
+              }}
+            />
+          </Popover>
+
+          <Popover label="Shape" icon={<Shuffle size={12} />} width="w-[30rem]">
+            <div className="flex flex-wrap gap-1">
+              {TRANSFORMS.map((t) => (
+                <button
+                  key={t.op + t.label}
+                  className="btn"
+                  title={t.title}
+                  onClick={() => store.transform(pattern.id, t.op)}
+                >
+                  {t.icon}
+                  {t.label || t.title.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </Popover>
+
+          <Popover label="Order" icon={<ListOrdered size={12} />} width="w-[38rem]">
+            <OrderField
+              pattern={pattern}
+              onApply={(slices) => store.setPatternOrder(pattern.id, slices)}
+            />
+          </Popover>
+
+          <span className="ml-auto text-[10px] text-ink-500">
+            Drag to reorder · alt-drag to copy · right-click reverses
+          </span>
         </div>
-
-        <PresetPicker
-          color={track.color}
-          onApply={(preset) => {
-            store.applyPreset(pattern.id, preset.id);
-            setUi({ selectedSteps: [] });
-            store.notify(preset.name);
-          }}
-        />
-
-        <OrderField
-          pattern={pattern}
-          onApply={(slices) => store.setPatternOrder(pattern.id, slices)}
-        />
 
         {!source && (
           <p className="rounded-lg border border-amber-hot/30 bg-amber-hot/10 px-3 py-2 text-[11px] text-amber-hot">

@@ -57,7 +57,6 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
   const [snapBars, setSnapBars] = useState(1);
   const [previewing, setPreviewing] = useState(false);
   const [phase, setPhase] = useState<number | null>(null);
-  const [imported, setImported] = useState(0);
 
   const bpb = project.beatsPerBar;
   const barSec = (60 / bpm) * bpb;
@@ -107,7 +106,6 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
       setError(null);
       setAnalysis(null);
       setBuffer(null);
-      setImported(0);
       setName(file.name.replace(/\.[^.]+$/, ''));
       setProgress({ stage: 'Decoding', fraction: 0 });
       try {
@@ -178,23 +176,31 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
       const loop = extractLoop(audioCtx(), buffer, startSec, endSec);
       const { meta } = registerBuffer(loop, label, bpb, { bpm });
       store.importSource(meta, true);
-      setImported((n) => n + 1);
     },
     [buffer, bpb, bpm, store],
   );
+
+  /** Importing is the end of this screen's job — hand over to the sequencer. */
+  const finish = useCallback(() => {
+    stopPreview();
+    store.setUi({ view: 'sequence' });
+    onClose();
+  }, [stopPreview, store, onClose]);
 
   const importSelection = useCallback(() => {
     const at = Math.round((startBar + 1) * 100) / 100;
     importRegion(selection.start, selection.end, `${name} bar ${at}`);
     store.notify(`Imported ${bars}-bar loop from bar ${at}`);
-  }, [importRegion, selection, name, startBar, bars, store]);
+    finish();
+  }, [importRegion, selection, name, startBar, bars, store, finish]);
 
   const importAll = useCallback(() => {
     for (const c of candidates) {
       importRegion(c.startSec, c.endSec, `${name} bar ${c.bar}`);
     }
     store.notify(`Imported ${candidates.length} loops`);
-  }, [candidates, importRegion, name, store]);
+    finish();
+  }, [candidates, importRegion, name, store, finish]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -238,15 +244,10 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center gap-3">
           <Scissors size={15} className="text-acid-500" />
-          <h2 className="text-sm font-semibold">Find loops in a track</h2>
+          <h2 className="display text-sm">Find loops in a track</h2>
           <span className="mono text-[11px] text-ink-400">
             {buffer ? `${name} · ${timecode(duration)}` : 'Load a full song and pull loops out of it'}
           </span>
-          {imported > 0 && (
-            <span className="mono rounded-md bg-acid-500/15 px-2 py-0.5 text-[10px] text-acid-400">
-              {imported} imported
-            </span>
-          )}
           <button className="btn btn-icon ml-auto" onClick={onClose}>
             <X size={13} />
           </button>
