@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Outfit stays readable at the 9–11px this UI leans on; Bricolage carries the
-     personality in headings, where its quirks are a feature rather than a
-     legibility problem. */
-  --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  /* Fredoka throughout — rounded and friendly, and it holds up at the 9–11px
+     this UI leans on because it was drawn for display sizes rather than body
+     text. Numerics stay on a real mono so columns still line up. */
+  --font-sans: 'Fredoka', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fredoka', ui-sans-serif, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;
 
   --color-ink-950: #06080a;
@@ -102,13 +102,13 @@ body {
   .btn-primary {
     background: var(--color-volt-500);
     border-color: var(--color-volt-400);
-    color: #04120d;
+    color: #160a2b;
     font-weight: 600;
   }
   .btn-primary:hover:not(:disabled) {
     background: var(--color-volt-400);
     border-color: var(--color-volt-400);
-    color: #04120d;
+    color: #160a2b;
   }
   .btn-active {
     background: color-mix(in srgb, var(--color-volt-500) 22%, transparent);
@@ -136,16 +136,16 @@ body {
   .label {
     font-family: var(--font-display);
     font-size: 0.625rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-ink-400);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.015em;
+    font-weight: 600;
+    letter-spacing: 0.005em;
   }
 
   .mono {
@@ -172,7 +172,7 @@ input[type='range']::-webkit-slider-thumb {
   margin-top: -4px;
   border-radius: 999px;
   background: var(--color-volt-500);
-  border: 1px solid #04120d;
+  border: 1px solid #160a2b;
   cursor: pointer;
 }
 input[type='range']:hover::-webkit-slider-thumb {

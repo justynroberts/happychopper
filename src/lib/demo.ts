@@ -178,9 +178,46 @@ export interface DemoKit {
   bpm: number;
   bars: number;
   lanes: Partial<Record<VoiceName, string>>;
+  /**
+   * Room ambience, 0..1. The classic funk breaks were cut live in a room with
+   * a couple of overheads, and that space is a big part of why they chop well
+   * — the tail of each hit bleeds into the next slice.
+   */
+  room?: number;
 }
 
 export const DEMO_KITS: DemoKit[] = [
+  {
+    id: 'amen',
+    name: 'Amen-style Break',
+    description: '4 bars, 136 BPM — the classic funk-break structure, synthesised',
+    bpm: 136,
+    bars: 4,
+    room: 0.55,
+    lanes: {
+      // The rhythm that made the original endlessly chop-able: two identical
+      // bars, then bar 3 pushes its second snare a sixteenth late, then bar 4
+      // drops the downbeat kick entirely. That asymmetry is what gives you
+      // four bars of genuinely different material to rearrange.
+      kick:
+        '9.........8.....' +
+        '9.........8.....' +
+        '9.........8.....' +
+        '..........8.....',
+      snare:
+        '....9.......9...' +
+        '....9.......9...' +
+        '....9.........9.' +
+        '....9.........9.',
+      ghost:
+        '..2....3..2....2' +
+        '..2....3..2....3' +
+        '..2....3..2..2..' +
+        '..3....2..2..3..',
+      // Ride through the whole thing rather than hats — that's the sound.
+      ride: '6.4.5.4.6.4.5.4.',
+    },
+  },
   {
     id: 'boombap',
     name: 'Boom Bap',
@@ -334,6 +371,8 @@ export function renderKit(kit: DemoKit, overrides: { bpm?: number; bars?: number
     }
   }
 
+  if (kit.room) applyRoom(L, R, sr, kit.room);
+
   // Summing lanes can push past unity; normalise rather than clip, so the
   // detector and the chop grid see clean transients.
   let peak = 0;
@@ -348,6 +387,54 @@ export function renderKit(kit: DemoKit, overrides: { bpm?: number; bars?: number
     }
   }
   return buf;
+}
+
+/**
+ * Cheap room ambience: a handful of panned early reflections plus a short
+ * decaying tail, both rolled off at the top.
+ *
+ * Not trying to be a reverb — the point is that a break recorded in a room has
+ * each hit bleeding into the next, which is exactly what makes the tail of one
+ * slice sit against the head of another when you rearrange them.
+ */
+function applyRoom(L: Float32Array, R: Float32Array, sr: number, amount: number): void {
+  const taps: [number, number, number][] = [
+    // delay seconds, gain, pan
+    [0.0113, 0.5, -0.35],
+    [0.0171, 0.44, 0.4],
+    [0.0237, 0.36, -0.22],
+    [0.0313, 0.29, 0.28],
+    [0.0431, 0.22, -0.16],
+    [0.0587, 0.16, 0.18],
+    [0.0713, 0.12, -0.1],
+    [0.0917, 0.08, 0.12],
+  ];
+  const n = L.length;
+  const wetL = new Float32Array(n);
+  const wetR = new Float32Array(n);
+
+  for (const [delay, gain, pan] of taps) {
+    const d = Math.floor(delay * sr);
+    if (d >= n) continue;
+    const gl = gain * (1 - Math.max(0, pan));
+    const gr = gain * (1 + Math.min(0, pan));
+    for (let i = d; i < n; i++) {
+      const dry = (L[i - d] + R[i - d]) * 0.5;
+      wetL[i] += dry * gl;
+      wetR[i] += dry * gr;
+    }
+  }
+
+  // One-pole low pass — rooms are darker than the source.
+  let a = 0;
+  let b = 0;
+  const k = 0.42;
+  for (let i = 0; i < n; i++) {
+    a += (wetL[i] - a) * k;
+    b += (wetR[i] - b) * k;
+    L[i] += a * amount;
+    R[i] += b * amount;
+  }
 }
 
 /** Convenience wrapper used by the dev console harness. */

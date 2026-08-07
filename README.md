@@ -18,9 +18,9 @@ rearrange the slices, then let the presets loose. It follows what you actually d
 rather than what it told you to, so you can wander off and it keeps up. The
 mortarboard in the top bar replays it.
 
-No audio to hand? Open **Breaks library** in the left rail — eight synthesised breaks
-covering boom bap, jungle, house, trap, funk, half-time, big beat and disco, from 82 to
-172 BPM. Load several onto different tracks and start swapping patterns between them.
+No audio to hand? Open **Breaks library** in the left rail — nine synthesised breaks
+covering an Amen-style four-bar funk break, boom bap, jungle, house, trap, funk,
+half-time, big beat and disco, from 82 to 172 BPM. Load several onto different tracks and start swapping patterns between them.
 
 ## What it does
 
@@ -115,5 +115,12 @@ tempo and re-detect all sit next to the BPM field.
 
 Stereo is preserved throughout; the WSOLA similarity search runs on a mono sum and
 applies the same offsets to both channels, so the image stays intact.
+
+The built-in breaks are synthesised, not sampled — the repo ships no audio. The
+Amen-style kit reproduces the structure that makes the original endlessly chop-able
+(two identical bars, bar 3 with its second snare pushed late, bar 4 with the downbeat
+kick dropped) but it is not that recording, which is copyrighted. If you own a copy,
+drag it in — the loop finder exists precisely to lift a clean four or eight bars out
+of a full track.
 
 Built with React, TypeScript, Vite, Tailwind and the Web Audio API.

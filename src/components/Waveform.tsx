@@ -81,7 +81,7 @@ export function Waveform({
       }
     } else {
       ctx.fillStyle = '#3c4753';
-      ctx.font = '12px "Outfit", sans-serif';
+      ctx.font = '12px "Fredoka", sans-serif';
       ctx.fillText('audio not loaded', 12, h / 2);
     }
 

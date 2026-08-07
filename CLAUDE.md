@@ -276,9 +276,9 @@ generated, so guessing would be theatre. Detection only runs on real imports.
 
 ## UI conventions
 
-Dark theme on an electric-violet accent. Outfit for UI text (it stays readable at
-the 9–11px this interface leans on), Bricolage Grotesque via the `.display` class
-for the app title, modal headings and `.label` caps, DM Mono for anything numeric.
+Dark theme on an electric-violet accent. Fredoka throughout for UI text and the
+`.display` class, DM Mono for anything numeric — numerics need a real mono so
+tabular columns line up in the transport and step badges.
 
 Accent lives entirely in the `volt-*` tokens in `src/index.css` — changing the
 theme is three values there plus the handful of canvas fill strings that can't
@@ -291,6 +291,20 @@ Animation classes are all in `index.css` (`pop`, `rise`, `hit`, `breathe`,
 `shimmer`, `slide-in`, `zoom-in`, `fade-in`, `spotlight`, `wiggle`), transform and
 opacity only so nothing can cost a frame while the scheduler is running, and all
 disabled under `prefers-reduced-motion`.
+
+### The breaks are synthesised, deliberately
+
+`lib/demo.ts` generates every kit from a small drum voice set rather than
+shipping samples. That is a licensing decision as much as a size one: the famous
+breaks are copyrighted recordings, and the repo can't redistribute them. The
+Amen-style kit reproduces the *rhythm* — which is not copyrightable — with the
+canonical four-bar structure: two identical bars, bar 3 pushing its second snare
+a sixteenth late, bar 4 dropping the downbeat kick. That asymmetry is why the
+original chops so well, and it's what makes bar-level presets worth having.
+
+`kit.room` adds early reflections and a short dark tail. Those breaks were cut
+live in a room, and that bleed is part of why slices sit together when you
+rearrange them.
 
 ### Tutorial
 
