@@ -35,8 +35,9 @@ export function ChopView() {
           <Scissors size={30} className="mx-auto mb-3 text-ink-600" />
           <h2 className="display text-base">No loop selected</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-400">
-            Import a WAV or MP3 from the left rail. Happy Chopper will detect its tempo, find the
-            downbeat, chop it to the grid and drop it on a free track.
+            Hit <span className="text-ink-200">Find loops in a track</span> on the left, load a whole
+            song, and lift four or eight bars out of it. Happy Chopper locks the grid, chops it and
+            drops it on a free track.
           </p>
         </div>
       </div>

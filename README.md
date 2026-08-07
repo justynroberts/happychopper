@@ -31,7 +31,7 @@ half-time, big beat and disco, from 82 to 172 BPM. Load several onto different t
 
 ## What it does
 
-**Find loops in a track** — Load a whole song and Happy Chopper locks a bar grid across
+**Find loops in a track** — the main way in. Load a whole song and Happy Chopper locks a bar grid across
 the entire thing, then ranks every bar-aligned window by how strongly it repeats.
 Pick 1, 2, 4, 8 or 16 bars, then drag the region along the waveform — snapping to a
 bar, half a bar or a single beat — preview it looping, and send it to the library, or

@@ -117,9 +117,24 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
         <span className="mono text-[10px] text-ink-500">{project.sources.length}</span>
       </div>
 
-      <button className="btn btn-primary justify-center" onClick={() => inputRef.current?.click()}>
-        {loading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-        Import audio
+      {/* Lifting a loop out of a track is the way in — importing an already-cut
+          loop is the exception, not the default. */}
+      <button
+        className="btn btn-primary justify-center py-2"
+        data-tour="find-loops"
+        onClick={onFindLoops}
+      >
+        {loading ? <Loader2 size={13} className="animate-spin" /> : <Scissors size={13} />}
+        Find loops in a track
+      </button>
+
+      <button
+        className="btn justify-center text-[11px]"
+        onClick={() => inputRef.current?.click()}
+        title="Load a loop that's already cut — drag and drop works too"
+      >
+        <Upload size={12} />
+        Import a loop
       </button>
       <input
         ref={inputRef}
@@ -132,11 +147,6 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
           e.target.value = '';
         }}
       />
-
-      <button className="btn justify-center" data-tour="find-loops" onClick={onFindLoops}>
-        <Scissors size={12} />
-        Find loops in a track
-      </button>
 
       <button
         className={clsx('btn justify-center', showKits && 'btn-active')}
@@ -207,8 +217,8 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
       <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">
         {project.sources.length === 0 && !showKits && (
           <p className="mt-6 px-1 text-center text-[11px] leading-relaxed text-ink-500">
-            Drop a WAV or MP3 here. Happy Chopper detects the tempo, finds the downbeat and chops it to
-            the grid — or pick something from the breaks library above.
+            Start with a whole track and lift a few bars out of it. Already have a loop? Import it or
+            drop it here — or grab one from the breaks library above.
           </p>
         )}
         {project.sources.map((src) => {
