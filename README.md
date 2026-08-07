@@ -13,7 +13,8 @@ npm install
 npm run dev     # http://localhost:5921
 ```
 
-It opens on a splash for a couple of seconds — click or press anything to skip it.
+It opens on a splash for a couple of seconds — once per visit, not on every refresh.
+Click or press anything to skip it.
 
 Your session is saved as you work and comes back on refresh — project, patterns,
 arrangement and the loops themselves, audio included. **New project** in the top bar

@@ -308,10 +308,17 @@ rearrange them.
 
 ### Splash
 
-`components/Splash.tsx` doubles as the boot screen: session restore runs
-underneath it, so the two-second hold does real work rather than stalling, and it
-won't leave until `ready` — the app is never revealed mid-restore. Click or any
-key skips the remaining hold, but not the wait for `ready`.
+`components/Splash.tsx` shows **once per visit**, tracked in sessionStorage —
+opening the app should greet you, reloading twenty times while you work should
+not. Closing the tab resets it. The flag is written when the splash *mounts*, not
+when it finishes, so reloading mid-splash doesn't bring it straight back.
+
+It doubles as the boot screen when it does show: session restore runs underneath,
+so the two-second hold does real work rather than stalling, and it won't leave
+until `ready`. Click or any key skips the remaining hold, but not the wait for
+`ready`. On the loads where it's skipped, `App` still renders a quiet cover while
+`booting` — without it the empty default project shows and is replaced a moment
+later, which reads as data loss.
 
 `.fade-out` needs `forwards`, or the element snaps back to full opacity for the
 frame between the animation ending and React unmounting it.

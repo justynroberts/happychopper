@@ -6,6 +6,32 @@ import { Logo } from './Logo';
 const MIN_VISIBLE_MS = 2000;
 const FADE_MS = 550;
 
+const SEEN_KEY = 'happychopper:splash-seen';
+
+/**
+ * Once per visit, not once per refresh.
+ *
+ * sessionStorage rather than localStorage deliberately: opening the app should
+ * still greet you, but reloading twenty times while you work should not. Closing
+ * the tab resets it.
+ */
+export function splashWasSeen(): boolean {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === '1';
+  } catch {
+    // Private mode with storage blocked — better to show it than to loop.
+    return false;
+  }
+}
+
+export function markSplashSeen(): void {
+  try {
+    sessionStorage.setItem(SEEN_KEY, '1');
+  } catch {
+    /* nothing to remember it with */
+  }
+}
+
 /**
  * Opening splash.
  *

@@ -11,7 +11,8 @@ import { SongView } from './components/SongView';
 import { SourceLibrary } from './components/SourceLibrary';
 import { TopBar } from './components/TopBar';
 import { TrackStrip } from './components/TrackStrip';
-import { Splash } from './components/Splash';
+import { Logo } from './components/Logo';
+import { Splash, markSplashSeen, splashWasSeen } from './components/Splash';
 import { loadSession, saveSession } from './store/session';
 import { patternOf, useStore, type View } from './store/useStore';
 
@@ -25,7 +26,20 @@ export default function App() {
   const [showFinder, setShowFinder] = useState(false);
   const [showTour, setShowTour] = useState(false);
   const [booting, setBooting] = useState(true);
-  const [splashDone, setSplashDone] = useState(false);
+  /** Decided once, on mount, so a re-render can't resurrect it mid-fade. */
+  const [showSplash] = useState(() => !splashWasSeen());
+  const [splashDone, setSplashDone] = useState(!showSplash);
+
+  // Marked as soon as it's shown rather than when it finishes, so a reload
+  // during the splash doesn't bring it straight back.
+  useEffect(() => {
+    if (showSplash) markSplashSeen();
+  }, [showSplash]);
+
+  // The tour waits for both — it can't point at UI that's still behind a cover.
+  useEffect(() => {
+    if (!booting && splashDone && !tourWasSeen()) setShowTour(true);
+  }, [booting, splashDone]);
 
   /**
    * Restore the last session before showing anything. Rendering the empty
@@ -203,14 +217,17 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col bg-ink-950">
-      {!splashDone && (
-        <Splash
-          ready={!booting}
-          onDone={() => {
-            setSplashDone(true);
-            setShowTour(!tourWasSeen());
-          }}
-        />
+      {!splashDone && <Splash ready={!booting} onDone={() => setSplashDone(true)} />}
+
+      {/* Without the splash there's still a moment of restore to cover, or the
+          empty default project shows and is replaced — which reads as data loss. */}
+      {splashDone && booting && (
+        <div className="fade-in fixed inset-0 z-[70] flex items-center justify-center bg-ink-950">
+          <div className="flex items-center gap-2.5 text-ink-400">
+            <Logo size={24} />
+            <span className="display text-sm">Happy Chopper</span>
+          </div>
+        </div>
       )}
 
       <TopBar
