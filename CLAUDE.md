@@ -87,6 +87,23 @@ order array — `[0, 1, 3, 2]` swaps bars 3 and 4. `junglify` composes both: swa
 the middle quarters of every bar, reverse the last sixteenth of alternate beats,
 ghost the offbeats, roll out of the final bar.
 
+### Top bar width
+
+It has to hold transport, position, tempo, view tabs and every project action on
+one line. Measured at 1280 it overflowed by 58px, with the right-hand cluster
+alone at 411px. The fix, in order of how much it bought:
+
+- Five icon buttons of file and help actions folded into one `Popover` menu
+  (`compact` mode, icon only). That cluster is now 171px, and the actions are
+  more findable with labels on them than they were as bare icons.
+- Progressive disclosure by breakpoint rather than shrinking everything: swing
+  above 2xl, master meter above xl, loop-length hint above lg, full view labels
+  above xl ("Seq" below), Play/Stop wording above lg.
+
+Fits with room to spare at 1280, 1024 and 900 (878px intrinsic). If you add
+anything here, measure `header.scrollWidth - header.clientWidth` at 1024 before
+calling it done.
+
 ### Sequence view chrome
 
 The sequence screen earns its complexity budget back by keeping shaping controls in

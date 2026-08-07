@@ -17,6 +17,7 @@ export function Popover({
   align = 'left',
   width = 'w-[34rem]',
   anchorId,
+  compact = false,
 }: {
   label: string;
   icon?: ReactNode;
@@ -26,6 +27,8 @@ export function Popover({
   width?: string;
   /** `data-tour` value, so the tutorial can ring this control. */
   anchorId?: string;
+  /** Icon only, no label or chevron — for tight toolbars. */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -48,11 +51,17 @@ export function Popover({
 
   return (
     <div className="relative" ref={ref} data-tour={anchorId}>
-      <button className={clsx('btn', open && 'btn-active')} onClick={() => setOpen((v) => !v)}>
+      <button
+        className={clsx('btn', compact && 'btn-icon', open && 'btn-active')}
+        title={compact ? label : undefined}
+        onClick={() => setOpen((v) => !v)}
+      >
         {icon}
-        {label}
+        {!compact && label}
         {badge}
-        <ChevronDown size={12} className={clsx('transition-transform', open && 'rotate-180')} />
+        {!compact && (
+          <ChevronDown size={12} className={clsx('transition-transform', open && 'rotate-180')} />
+        )}
       </button>
       {open && (
         <div

@@ -3,6 +3,7 @@ import {
   FilePlus2,
   FolderOpen,
   GraduationCap,
+  Menu,
   Keyboard,
   Play,
   Redo2,
@@ -10,7 +11,7 @@ import {
   Square,
   Undo2,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { engine } from '../audio/engine';
 import { loopLength } from '../audio/sequencer';
 import { downloadBlob, safeName } from '../audio/wav';
@@ -21,14 +22,48 @@ import { deserializeProject, serializeProject } from '../store/persist';
 import { clearSession } from '../store/session';
 import { useStore, type View } from '../store/useStore';
 import { Logo } from './Logo';
+import { Popover } from './ui/Popover';
 import { Meter } from './ui/Meter';
 import { NumberField, Segmented } from './ui/Controls';
 
-const VIEWS: { value: View; label: string }[] = [
-  { value: 'chop', label: 'Chop' },
-  { value: 'sequence', label: 'Sequence' },
-  { value: 'song', label: 'Song' },
-  { value: 'mix', label: 'Mix' },
+function MenuItem({
+  icon,
+  label,
+  hint,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  hint?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-volt-500/10"
+    >
+      <span className="text-ink-300">{icon}</span>
+      <span className="flex-1 text-[11px]">{label}</span>
+      {hint && <span className="text-[9px] text-ink-500">{hint}</span>}
+    </button>
+  );
+}
+
+/** Abbreviated below xl — "Sequence" alone is 30px this bar can't always spare. */
+function ViewLabel({ full, short }: { full: string; short: string }) {
+  return (
+    <>
+      <span className="xl:hidden">{short}</span>
+      <span className="hidden xl:inline">{full}</span>
+    </>
+  );
+}
+
+const VIEWS: { value: View; label: ReactNode }[] = [
+  { value: 'chop', label: <ViewLabel full="Chop" short="Chop" /> },
+  { value: 'sequence', label: <ViewLabel full="Sequence" short="Seq" /> },
+  { value: 'song', label: <ViewLabel full="Song" short="Song" /> },
+  { value: 'mix', label: <ViewLabel full="Mix" short="Mix" /> },
 ];
 
 export function TopBar({
@@ -63,11 +98,11 @@ export function TopBar({
   };
 
   return (
-    <header className="flex items-center gap-3 border-b border-ink-700 bg-ink-900 px-3 py-2">
+    <header className="flex items-center gap-2 border-b border-ink-700 bg-ink-900 px-2.5 py-2 xl:gap-3 xl:px-3">
       <div className="flex items-center gap-2">
         <Logo size={22} />
         <input
-          className="display w-28 bg-transparent text-base outline-none"
+          className="display w-20 bg-transparent text-base outline-none xl:w-28"
           value={project.name}
           onChange={(e) => store.set((p) => void (p.name = e.target.value), false)}
         />
@@ -88,7 +123,7 @@ export function TopBar({
           title="Play / stop (space)"
         >
           {playing ? <Square size={13} /> : <Play size={13} />}
-          {playing ? 'Stop' : 'Play'}
+          <span className="hidden lg:inline">{playing ? 'Stop' : 'Play'}</span>
         </button>
 
         <Segmented
@@ -110,7 +145,7 @@ export function TopBar({
         <span>{beatInBar}</span>
         <span className="text-ink-600">.</span>
         <span className="text-ink-400 text-xs">{String(tick).padStart(2, '0')}</span>
-        <span className="ml-1.5 text-[9px] text-ink-500">{loop.toFixed(0)}b loop</span>
+        <span className="ml-1.5 hidden text-[9px] text-ink-500 lg:inline">{loop.toFixed(0)}b loop</span>
       </div>
 
       <div className="flex items-end gap-1">
@@ -136,7 +171,7 @@ export function TopBar({
         >
           Tap{tapHint ? ` ${tapHint.toFixed(0)}` : ''}
         </button>
-        <label className="flex flex-col gap-0.5">
+        <label className="hidden flex-col gap-0.5 2xl:flex">
           <span className="label leading-none">Swing</span>
           <input
             type="range"
@@ -153,36 +188,38 @@ export function TopBar({
       <Segmented value={view} onChange={(v) => store.setUi({ view: v })} options={VIEWS} />
 
       <div className="ml-auto flex items-center gap-1">
-        <Meter analyser={engine.masterAnalyser()} className="h-4 w-24 rounded-sm" />
+        <Meter analyser={engine.masterAnalyser()} className="hidden h-4 w-16 rounded-sm xl:block" />
         <button className="btn btn-icon" title="Undo (⌘Z)" onClick={() => store.undo()}>
           <Undo2 size={13} />
         </button>
         <button className="btn btn-icon" title="Redo (⇧⌘Z)" onClick={() => store.redo()}>
           <Redo2 size={13} />
         </button>
-        <button className="btn btn-icon wiggle" title="Take the tour" onClick={onTour}>
-          <GraduationCap size={13} />
-        </button>
-        <button className="btn btn-icon" title="Keyboard shortcuts" onClick={onShortcuts}>
-          <Keyboard size={13} />
-        </button>
-        <button
-          className="btn btn-icon"
-          title="New project — clears the saved session"
-          onClick={() => {
-            if (!confirm('Start a new project? The current one will be cleared.')) return;
-            engine.stop();
-            void clearSession();
-            store.loadProject(createProject());
-            store.setUi({ view: 'chop', selectedTrackId: null, selectedSourceId: null, selectedSteps: [] });
-            store.notify('New project');
-          }}
-        >
-          <FilePlus2 size={13} />
-        </button>
-        <button className="btn" title="Open a .chop project" onClick={() => fileRef.current?.click()}>
-          <FolderOpen size={13} />
-        </button>
+
+        {/* Five icon buttons of file and help actions ate 175px of a bar that
+            didn't have it. They're also more findable with labels on them. */}
+        <Popover compact label="Project and help" icon={<Menu size={13} />} align="right" width="w-56">
+          <div className="space-y-0.5">
+            <MenuItem icon={<FilePlus2 size={13} />} label="New project" hint="Clears the saved session"
+              onClick={() => {
+                if (!confirm('Start a new project? The current one will be cleared.')) return;
+                engine.stop();
+                void clearSession();
+                store.loadProject(createProject());
+                store.setUi({ view: 'chop', selectedTrackId: null, selectedSourceId: null, selectedSteps: [] });
+                store.notify('New project');
+              }}
+            />
+            <MenuItem icon={<FolderOpen size={13} />} label="Open project…" hint=".chop file"
+              onClick={() => fileRef.current?.click()} />
+            <MenuItem icon={<Save size={13} />} label="Save project" hint="Audio included"
+              onClick={() => void save()} />
+            <div className="my-1 h-px bg-ink-700" />
+            <MenuItem icon={<GraduationCap size={13} />} label="Take the tour" onClick={onTour} />
+            <MenuItem icon={<Keyboard size={13} />} label="Keyboard shortcuts" onClick={onShortcuts} />
+          </div>
+        </Popover>
+
         <input
           ref={fileRef}
           type="file"
@@ -200,9 +237,6 @@ export function TopBar({
             }
           }}
         />
-        <button className="btn" title="Save project" onClick={() => void save()}>
-          <Save size={13} />
-        </button>
         <button className="btn btn-primary" data-tour="export" onClick={onExport}>
           <Download size={13} />
           Export
