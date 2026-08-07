@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { Check, ChevronLeft, ChevronRight, GraduationCap, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { useStore } from '../store/useStore';
+import { useStore, type View } from '../store/useStore';
 
 /**
  * Guided first run.
@@ -18,6 +18,12 @@ interface TourStep {
   body: string;
   /** Element to ring, as a `data-tour` value. */
   anchor?: string;
+  /**
+   * View this step's UI lives on. Switched to when the step opens — the grid
+   * and the preset palette don't exist on the chop screen, so without this the
+   * tour cheerfully explains how to drag steps while showing you a waveform.
+   */
+  view?: View;
   /** True once the user has actually done it. */
   done?: () => boolean;
   /** Shown instead of the anchor ring when there's nothing to point at. */
@@ -42,6 +48,7 @@ const STEPS: TourStep[] = [
   {
     title: 'Load a track and pick your bars',
     body: 'Choose a file, then set the loop length and drag the highlighted region along the waveform. The amber marks underneath are windows that repeat strongly — usually the cleanest loops. Space previews it.',
+    anchor: 'finder',
     hint: 'No track handy? Close this and use the breaks library instead — the tour will catch up.',
     done: () => state().project.sources.length > 0,
   },
@@ -55,6 +62,7 @@ const STEPS: TourStep[] = [
     title: 'Rearrange the slices',
     body: 'Drag any step onto another to reorder it. Alt-drag copies a slice, right-click reverses one, double-click mutes it. This is the whole idea — the pattern holds slice numbers, not audio.',
     anchor: 'pattern-grid',
+    view: 'sequence',
     done: () => {
       const s = state();
       const track = s.project.tracks.find((t) => t.id === s.selectedTrackId) ?? s.project.tracks[0];
@@ -67,6 +75,7 @@ const STEPS: TourStep[] = [
     title: 'Now let the presets do it',
     body: 'Fifty-five of them. Try Junglify, or Swap bars 3 & 4. Turn Mix on and they stack instead of replacing, so you can pile up mutes, reverses and rolls. Straight always brings you back to the plain chop.',
     anchor: 'presets',
+    view: 'sequence',
     done: () => {
       const s = state();
       const track = s.project.tracks.find((t) => t.id === s.selectedTrackId) ?? s.project.tracks[0];
@@ -151,6 +160,11 @@ export function Tutorial({ onClose }: { onClose: () => void }) {
     }
     setIndex((i) => Math.max(i, target));
   }, [done, index, paused]);
+
+  // Put the step's own UI on screen before pointing at it.
+  useEffect(() => {
+    if (step?.view && state().view !== step.view) state().setUi({ view: step.view });
+  }, [step]);
 
   // Track the anchor's position — panels move, views switch, windows resize.
   useEffect(() => {

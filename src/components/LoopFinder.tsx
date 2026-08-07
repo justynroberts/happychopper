@@ -239,6 +239,7 @@ export function LoopFinder({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
+        data-tour="finder"
         className="panel zoom-in flex max-h-full w-[min(96rem,96vw)] flex-col gap-3 overflow-y-auto p-4"
         onClick={(e) => e.stopPropagation()}
       >

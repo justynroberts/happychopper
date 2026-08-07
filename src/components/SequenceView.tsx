@@ -241,8 +241,8 @@ export function SequenceView() {
             }}
           />
 
-          <span data-tour="presets" className="contents" />
           <Popover
+            anchorId="presets"
             label="Presets"
             icon={<Sparkles size={12} />}
             badge={<span className="mono text-[9px] text-ink-400">{PRESET_COUNT}</span>}

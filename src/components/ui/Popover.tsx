@@ -16,6 +16,7 @@ export function Popover({
   children,
   align = 'left',
   width = 'w-[34rem]',
+  anchorId,
 }: {
   label: string;
   icon?: ReactNode;
@@ -23,6 +24,8 @@ export function Popover({
   children: ReactNode;
   align?: 'left' | 'right';
   width?: string;
+  /** `data-tour` value, so the tutorial can ring this control. */
+  anchorId?: string;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -44,7 +47,7 @@ export function Popover({
   }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} data-tour={anchorId}>
       <button className={clsx('btn', open && 'btn-active')} onClick={() => setOpen((v) => !v)}>
         {icon}
         {label}
