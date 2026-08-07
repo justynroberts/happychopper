@@ -306,6 +306,21 @@ original chops so well, and it's what makes bar-level presets worth having.
 live in a room, and that bleed is part of why slices sit together when you
 rearrange them.
 
+### Splash
+
+`components/Splash.tsx` doubles as the boot screen: session restore runs
+underneath it, so the two-second hold does real work rather than stalling, and it
+won't leave until `ready` — the app is never revealed mid-restore. Click or any
+key skips the remaining hold, but not the wait for `ready`.
+
+`.fade-out` needs `forwards`, or the element snaps back to full opacity for the
+frame between the animation ending and React unmounting it.
+
+Testing it through the browser tools is awkward: an `evaluate` call lands ~10–15 s
+after page load, long past a 2 s splash. Raise `MIN_VISIBLE_MS` temporarily to
+inspect it, and put the whole timeline inside a single `evaluate` that awaits
+across the transition rather than making several calls.
+
 ### Two kinds of saving
 
 - **`store/session.ts`** — invisible autosave to IndexedDB, restored on refresh.

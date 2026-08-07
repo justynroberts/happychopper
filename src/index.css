@@ -303,6 +303,24 @@ input[type='range']:hover::-webkit-slider-thumb {
   animation: wc-fade-in 180ms ease-out;
 }
 
+/* Splash exit — drifts up and out rather than just blinking off. `forwards`
+   matters: the element stays transparent for the beat between the animation
+   ending and React unmounting it. */
+@keyframes wc-fade-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+.fade-out {
+  animation: wc-fade-out 550ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
 /* Tutorial spotlight ring. */
 @keyframes wc-spot {
   0%,
@@ -349,6 +367,7 @@ input[type='range']:hover::-webkit-slider-thumb {
   .slide-in,
   .zoom-in,
   .fade-in,
+  .fade-out,
   .spotlight,
   .wiggle:hover {
     animation: none !important;

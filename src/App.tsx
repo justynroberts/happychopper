@@ -11,7 +11,7 @@ import { SongView } from './components/SongView';
 import { SourceLibrary } from './components/SourceLibrary';
 import { TopBar } from './components/TopBar';
 import { TrackStrip } from './components/TrackStrip';
-import { Logo } from './components/Logo';
+import { Splash } from './components/Splash';
 import { loadSession, saveSession } from './store/session';
 import { patternOf, useStore, type View } from './store/useStore';
 
@@ -25,6 +25,7 @@ export default function App() {
   const [showFinder, setShowFinder] = useState(false);
   const [showTour, setShowTour] = useState(false);
   const [booting, setBooting] = useState(true);
+  const [splashDone, setSplashDone] = useState(false);
 
   /**
    * Restore the last session before showing anything. Rendering the empty
@@ -47,7 +48,6 @@ export default function App() {
       .finally(() => {
         if (cancelled) return;
         setBooting(false);
-        setShowTour(!tourWasSeen());
       });
     return () => {
       cancelled = true;
@@ -201,19 +201,18 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  if (booting) {
-    return (
-      <div className="flex h-full items-center justify-center bg-ink-950">
-        <div className="fade-in flex items-center gap-2.5 text-ink-400">
-          <Logo size={26} />
-          <span className="display text-sm">Happy Chopper</span>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="flex h-full flex-col bg-ink-950">
+      {!splashDone && (
+        <Splash
+          ready={!booting}
+          onDone={() => {
+            setSplashDone(true);
+            setShowTour(!tourWasSeen());
+          }}
+        />
+      )}
+
       <TopBar
         onExport={() => setShowExport(true)}
         onShortcuts={() => setShowShortcuts(true)}
