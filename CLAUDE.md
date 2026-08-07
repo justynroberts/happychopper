@@ -79,6 +79,15 @@ therefore needs no knowledge of which mode it's in — that's the whole mechanis
 so a new preset gets mix support for free as long as it starts there. `straight`
 is the exception and always rebuilds; the store forces `layer: false` for it.
 
+**Block reordering is the workhorse.** Nearly every "move things around" preset is
+the same operation at a different scale: chop the pattern into equal blocks — bars,
+half bars, beats, single steps — and play them in a different order.
+`reorderBlocks(ctx, size, order)` does that, `store/presetOrders.ts` holds the
+order functions (`swapBlocks`, `rotateBlocks`, `mirrorBlocks`, `outsideIn`,
+`lockTo`, `doubleUp`, …), and `bars()` / `halves()` / `beats()` are the three
+scales. A new variation is a name and an order function, not another hand-rolled
+loop — that's why Bars, Half bars and Beats have 43 presets between them.
+
 Reorders go through `permute`, which moves **whole steps** rather than just slice
 numbers. That's what makes them compose: layer "backwards" over a pattern with
 rolls at the end and the rolls travel to the front with their steps. Bar-level
@@ -106,9 +115,11 @@ calling it done.
 
 ### Sequence view chrome
 
-The sequence screen earns its complexity budget back by keeping shaping controls in
-`Popover` palettes rather than permanent rows — presets, transforms and the typed
-order were three stacked toolbars at one point and the grid had nowhere to live.
+Presets get one toolbar button per group — Steps, Mutes, Bars, Half bars, Beats,
+Rolls, Motion, Feel — each opening a palette of just that group. `PRESET_MENUS` is
+derived from the data, so adding a preset in a new group adds its button. Straight
+and the Mix toggle sit outside as their own controls; Shape (transforms) and Order
+follow.
 Popovers deliberately **stay open when you click inside them**: these are used in
 bursts, and a menu that closes on every click doubles the click count.
 

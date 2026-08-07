@@ -10,7 +10,6 @@ import {
   RotateCcw,
   RotateCw,
   Shuffle,
-  Sparkles,
   Trash2,
   Waves,
   Zap,
@@ -30,7 +29,7 @@ import {
 import type { Division } from '../types';
 import { OrderField } from './OrderField';
 import { PatternGrid } from './PatternGrid';
-import { PRESET_COUNT, PresetMenu, StraightButton } from './PresetPicker';
+import { MixToggle, PRESET_MENUS, PresetMenu, presetCount, StraightButton } from './PresetPicker';
 import { Popover } from './ui/Popover';
 import { StepInspector } from './StepInspector';
 import { Field, NumberField, Select } from './ui/Controls';
@@ -95,6 +94,12 @@ export function SequenceView() {
     store.playing && pBeats > 0
       ? Math.floor(((beat % pBeats) + pBeats) % pBeats * pattern.division) % pattern.length
       : -1;
+
+  const applyPreset = (preset: { id: string; name: string }) => {
+    store.applyPreset(pattern.id, preset.id, mix);
+    setUi({ selectedSteps: [] });
+    store.notify(mix ? `+ ${preset.name}` : preset.name);
+  };
 
   return (
     <div className="flex h-full min-h-0">
@@ -232,32 +237,27 @@ export function SequenceView() {
             palettes that stay open while you work, rather than three permanent
             rows of controls competing with the grid. */}
         <div className="flex flex-wrap items-center gap-1 border-y border-ink-700 py-2">
-          <StraightButton
-            color={track.color}
-            onApply={(preset) => {
-              store.applyPreset(pattern.id, preset.id);
-              setUi({ selectedSteps: [] });
-              store.notify(preset.name);
-            }}
-          />
+          <StraightButton color={track.color} onApply={applyPreset} />
 
-          <Popover
-            anchorId="presets"
-            label="Presets"
-            icon={<Sparkles size={12} />}
-            badge={<span className="mono text-[9px] text-ink-400">{PRESET_COUNT}</span>}
-            width="w-[38rem]"
-          >
-            <PresetMenu
-              mix={mix}
-              onMixChange={setMix}
-              onApply={(preset) => {
-                store.applyPreset(pattern.id, preset.id, mix);
-                setUi({ selectedSteps: [] });
-                store.notify(mix ? `+ ${preset.name}` : preset.name);
-              }}
-            />
-          </Popover>
+          <MixToggle mix={mix} onChange={setMix} />
+
+          <span className="mx-0.5 h-5 w-px bg-ink-700" />
+
+          {/* One button per kind of move. Presets are the point of this screen,
+              so they get the toolbar rather than a single catch-all menu. */}
+          {PRESET_MENUS.map((group, i) => (
+            <Popover
+              key={group}
+              anchorId={i === 0 ? 'presets' : undefined}
+              label={group}
+              badge={<span className="mono text-[9px] text-ink-400">{presetCount(group)}</span>}
+              width="w-[34rem]"
+            >
+              <PresetMenu group={group} onApply={applyPreset} />
+            </Popover>
+          ))}
+
+          <span className="mx-0.5 h-5 w-px bg-ink-700" />
 
           <Popover label="Shape" icon={<Shuffle size={12} />} width="w-[30rem]">
             <div className="flex flex-wrap gap-1">
@@ -282,9 +282,6 @@ export function SequenceView() {
             />
           </Popover>
 
-          <span className="ml-auto text-[10px] text-ink-500">
-            Drag to reorder · alt-drag to copy · right-click reverses
-          </span>
         </div>
 
         {!source && (

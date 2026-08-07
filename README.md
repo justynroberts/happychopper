@@ -54,11 +54,15 @@ grid, and set a step's slice number directly in the inspector. Presets, transfor
 and the typed order live in palettes that stay open while you work, so the grid gets
 the screen.
 
-**Fifty-five presets** across seven groups — mutes and gaps, reorders, bar surgery,
-stutters and rolls, pitch/filter/pan motion, and feel. Swap bars 3 & 4, rotate the
-bars, lock to bar 2, shuffle whole bars, tape stop, drunk timing, or **Junglify**:
-swap the middle quarters of every bar, flip alternate offbeats, ghost the in-betweens
-and roll out of the last bar.
+**Eighty-five presets**, one toolbar button per kind of move:
+
+| | |
+|---|---|
+| **Bars** (21) | Swap any two, rotate either way, mirror, outside-in, each bar twice, lock to one bar, shuffle, **Junglify** |
+| **Half bars** (12) | Swap the halves of every bar, rotate by half a bar, mirror, every other half, lock to one |
+| **Beats** (10) | Push or pull a beat, swap beat pairs, mirror, shuffle, lock to beat 1 |
+| **Steps** (9) | Backwards, two-step, pairs swapped, odds then evens, scatter |
+| **Mutes** (9) · **Rolls** (8) · **Motion** (11) · **Feel** (5) | Gaps, ratchets, pitch/filter/pan sweeps, swing and probability |
 
 **Mix mode** turns presets into layers. Off, each one rebuilds from a straight chop
 so it's predictable. On, they stack — mute every 4th, then reverse alternates, then

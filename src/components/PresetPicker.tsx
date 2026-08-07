@@ -34,58 +34,55 @@ export function StraightButton({
   );
 }
 
-/** Preset tiles, grouped. Lives inside a popover so the toolbar stays one row. */
+/** Tiles for one group. Each group gets its own toolbar button. */
 export function PresetMenu({
+  group,
   onApply,
-  mix,
-  onMixChange,
 }: {
+  group: string;
   onApply: (preset: PatternPreset) => void;
-  mix: boolean;
-  onMixChange: (v: boolean) => void;
 }) {
-  const rest = PATTERN_PRESETS.filter((p) => p.id !== STRAIGHT_PRESET_ID);
+  const items = PATTERN_PRESETS.filter((p) => p.group === group && p.id !== STRAIGHT_PRESET_ID);
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 px-2 py-1.5">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-1">
+      {items.map((preset) => (
         <button
-          className={clsx('btn', mix && 'btn-primary')}
-          onClick={() => onMixChange(!mix)}
-          title="Stack presets on the pattern you already have instead of starting fresh"
+          key={preset.id}
+          title={preset.description}
+          onClick={() => onApply(preset)}
+          className="rounded-md border border-ink-700 bg-ink-900 px-2 py-1.5 text-left transition-colors hover:border-volt-500 hover:bg-volt-500/10"
         >
-          <Layers size={12} />
-          Mix {mix ? 'on' : 'off'}
+          <div className="truncate text-[11px] font-medium">{preset.name}</div>
+          <div className="truncate text-[9px] leading-tight text-ink-500">{preset.description}</div>
         </button>
-        <span className="text-[10px] leading-tight text-ink-400">
-          {mix
-            ? 'Presets stack onto what you have — combine as many as you like'
-            : 'Each preset rebuilds from a straight chop'}
-        </span>
-      </div>
-      {PRESET_GROUPS.filter((g) => rest.some((p) => p.group === g)).map((group) => (
-        <div key={group}>
-          <div className="label mb-1">{group}</div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-1">
-            {rest
-              .filter((p) => p.group === group)
-              .map((preset) => (
-                <button
-                  key={preset.id}
-                  title={preset.description}
-                  onClick={() => onApply(preset)}
-                  className="rounded-md border border-ink-700 bg-ink-900 px-2 py-1.5 text-left transition-colors hover:border-volt-500 hover:bg-volt-500/10"
-                >
-                  <div className="truncate text-[11px] font-medium">{preset.name}</div>
-                  <div className="truncate text-[9px] leading-tight text-ink-500">
-                    {preset.description}
-                  </div>
-                </button>
-              ))}
-          </div>
-        </div>
       ))}
     </div>
   );
 }
 
-export const PRESET_COUNT = PATTERN_PRESETS.length - 1;
+/** Toolbar toggle — presets stack instead of replacing. */
+export function MixToggle({ mix, onChange }: { mix: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      className={clsx('btn', mix && 'btn-primary')}
+      onClick={() => onChange(!mix)}
+      title={
+        mix
+          ? 'Mix on — presets stack onto the pattern you already have'
+          : 'Mix off — each preset rebuilds from a straight chop'
+      }
+    >
+      <Layers size={12} />
+      Mix {mix ? 'on' : 'off'}
+    </button>
+  );
+}
+
+/** Groups that actually have presets in them, in declaration order. */
+export const PRESET_MENUS = PRESET_GROUPS.filter((g) =>
+  PATTERN_PRESETS.some((p) => p.group === g && p.id !== STRAIGHT_PRESET_ID),
+);
+
+export function presetCount(group: string): number {
+  return PATTERN_PRESETS.filter((p) => p.group === group && p.id !== STRAIGHT_PRESET_ID).length;
+}

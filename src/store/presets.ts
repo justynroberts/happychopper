@@ -1,5 +1,19 @@
 import type { Step } from '../types';
 import { makeStep } from './defaults';
+import {
+  alternate,
+  doubleUp,
+  everyOther,
+  lockTo,
+  mirrorBlocks,
+  outsideIn,
+  reverseBlocks,
+  rotateBlocks,
+  shuffleBlocks,
+  swapBlocks,
+  swapPairs,
+  type OrderFn,
+} from './presetOrders';
 
 /**
  * Pattern presets.
@@ -64,33 +78,34 @@ function permute(ctx: PresetContext, indexOf: (i: number, len: number) => number
 }
 
 const stepsPerBar = (ctx: PresetContext) => Math.max(1, ctx.division * ctx.beatsPerBar);
+const halfBar = (ctx: PresetContext) => Math.max(1, Math.floor(stepsPerBar(ctx) / 2));
+const perBeat = (ctx: PresetContext) => Math.max(1, ctx.division);
 
-const barCount = (ctx: PresetContext) =>
-  Math.max(1, Math.floor(Math.max(1, ctx.length) / stepsPerBar(ctx)));
-
-const identityBars = (ctx: PresetContext) => Array.from({ length: barCount(ctx) }, (_, i) => i);
-
-/** `order[i]` is the bar heard at position `i`, so [0,1,3,2] swaps bars 3 and 4. */
-function reorderBars(ctx: PresetContext, order: number[]): Step[] {
-  const per = stepsPerBar(ctx);
-  return permute(ctx, (i) => (order[Math.floor(i / per)] ?? Math.floor(i / per)) * per + (i % per));
+/**
+ * Reorders equal-sized blocks of steps. `size` picks the scale — a bar, half a
+ * bar, a beat, a single step — and `order` decides what plays where.
+ */
+function reorderBlocks(ctx: PresetContext, size: number, order: OrderFn): Step[] {
+  const n = Math.max(1, Math.floor(Math.max(1, ctx.length) / size));
+  const map = order(n);
+  return permute(ctx, (i) => {
+    const block = Math.floor(i / size);
+    return (map[block] ?? block) * size + (i % size);
+  });
 }
 
-/** Rearranges the steps inside every bar the same way. */
-function reorderWithinBars(ctx: PresetContext, order: number[]): Step[] {
-  const per = stepsPerBar(ctx);
-  return permute(
-    ctx,
-    (i) => Math.floor(i / per) * per + (order[i % per] ?? i % per),
-  );
-}
+/** Shorthand for the three scales that presets actually use. */
+const bars = (ctx: PresetContext, order: OrderFn) => reorderBlocks(ctx, stepsPerBar(ctx), order);
+const halves = (ctx: PresetContext, order: OrderFn) => reorderBlocks(ctx, halfBar(ctx), order);
+const beats = (ctx: PresetContext, order: OrderFn) => reorderBlocks(ctx, perBeat(ctx), order);
+
 
 export const PATTERN_PRESETS: PatternPreset[] = [
   // ── Basics ───────────────────────────────────────────────────────────────
   {
     id: 'straight',
     name: 'Straight',
-    group: 'Basics',
+    group: 'Steps',
     description: 'The untouched 1:1 chop, at the loop’s full slice count',
     build: (ctx) => {
       // Always a rebuild, never a layer — this is the reset.
@@ -101,7 +116,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'half-time',
     name: 'Half time',
-    group: 'Basics',
+    group: 'Steps',
     description: 'Each slice given two steps to breathe',
     build: (ctx) => {
       const s = permute(ctx, (i) => Math.floor(i / 2));
@@ -114,7 +129,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'double-time',
     name: 'Double time',
-    group: 'Basics',
+    group: 'Steps',
     description: 'Runs the chop twice as fast, so the loop covers two passes',
     build: (ctx) => permute(ctx, (i, len) => (i * 2) % len),
   },
@@ -123,7 +138,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'mute-4th',
     name: 'Every 4th muted',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Drops the last sixteenth of every beat',
     build: (ctx) => {
       const s = base(ctx);
@@ -136,7 +151,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'mute-3rd',
     name: 'Every 3rd muted',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Three-against-four gaps that drift against the beat',
     build: (ctx) => {
       const s = base(ctx);
@@ -149,7 +164,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'mute-offbeats',
     name: 'Offbeats muted',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Only the on-beats sound — instant half-speed feel',
     build: (ctx) => {
       const s = base(ctx);
@@ -162,7 +177,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'downbeats-only',
     name: 'Downbeats only',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'One hit per beat, everything between it a rest',
     build: (ctx) => {
       const s = base(ctx);
@@ -175,7 +190,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'last-beat-drop',
     name: 'Last beat dropped',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Silences beat four of every bar — leaves a hole to fall into',
     build: (ctx) => {
       const s = base(ctx);
@@ -189,7 +204,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'random-drops',
     name: 'Random drops',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Roughly a third of the steps muted at random',
     build: (ctx) => {
       const s = base(ctx);
@@ -202,7 +217,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'breakdown',
     name: 'Breakdown',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Plays in full, then strips to downbeats for the second half',
     build: (ctx) => {
       const s = base(ctx);
@@ -216,7 +231,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'gated',
     name: 'Gated stab',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Every slice cut to a third of its step — tight and staccato',
     build: (ctx) => {
       const s = base(ctx);
@@ -227,7 +242,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'ghost',
     name: 'Ghost notes',
-    group: 'Mutes & gaps',
+    group: 'Mutes',
     description: 'Offbeats dropped in level and shortened, on-beats left alone',
     build: (ctx) => {
       const s = base(ctx);
@@ -245,35 +260,28 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'two-step',
     name: 'Two-step',
-    group: 'Reorder',
+    group: 'Steps',
     description: 'Every slice played twice in a row',
     build: (ctx) => permute(ctx, (i) => Math.floor(i / 2)),
   },
   {
     id: 'backwards',
     name: 'Backwards',
-    group: 'Reorder',
+    group: 'Steps',
     description: 'Order flipped end to end, each slice still playing forwards',
     build: (ctx) => permute(ctx, (i, len) => len - 1 - i),
   },
   {
-    id: 'bar-swap',
-    name: 'Halves swapped',
-    group: 'Reorder',
-    description: 'Second half of the pattern played first',
-    build: (ctx) => permute(ctx, (i, len) => (i + Math.floor(len / 2)) % len),
-  },
-  {
     id: 'swap-pairs',
     name: 'Pairs swapped',
-    group: 'Reorder',
+    group: 'Steps',
     description: 'Plays 2 1 4 3 6 5 — a constant tripping feel',
     build: (ctx) => permute(ctx, (i) => (i % 2 === 0 ? i + 1 : i - 1)),
   },
   {
     id: 'odd-even',
     name: 'Odds then evens',
-    group: 'Reorder',
+    group: 'Steps',
     description: 'All the on-beats first, then everything that fell between',
     build: (ctx) =>
       permute(ctx, (i, len) => {
@@ -284,7 +292,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'outside-in',
     name: 'Outside in',
-    group: 'Reorder',
+    group: 'Steps',
     description: 'First, last, second, second-last — folds the loop inwards',
     build: (ctx) =>
       permute(ctx, (i, len) => (i % 2 === 0 ? i / 2 : len - 1 - (i - 1) / 2)),
@@ -292,14 +300,14 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'skip-three',
     name: 'Every third slice',
-    group: 'Reorder',
+    group: 'Steps',
     description: 'Steps through the loop in threes and wraps around',
     build: (ctx) => permute(ctx, (i, len) => (i * 3) % len),
   },
   {
     id: 'scatter',
     name: 'Scatter',
-    group: 'Reorder',
+    group: 'Steps',
     description: 'On-beats held, offbeats pulled from anywhere in the loop',
     build: (ctx) => {
       const s = base(ctx);
@@ -312,140 +320,90 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   },
 
   // ── Bars ─────────────────────────────────────────────────────────────────
-  {
-    id: 'swap-bars-3-4',
-    name: 'Swap bars 3 & 4',
-    group: 'Bars',
-    description: 'Plays 1 2 4 3 — the classic turnaround flip',
-    build: (ctx) => {
-      const order = identityBars(ctx);
-      if (order.length >= 4) [order[2], order[3]] = [order[3], order[2]];
-      return reorderBars(ctx, order);
-    },
-  },
-  {
-    id: 'swap-bars-1-2',
-    name: 'Swap bars 1 & 2',
-    group: 'Bars',
+  { id: 'swap-bars-1-2', name: 'Swap bars 1 & 2', group: 'Bars',
     description: 'Plays 2 1 3 4 — starts you on the answer phrase',
-    build: (ctx) => {
-      const order = identityBars(ctx);
-      if (order.length >= 2) [order[0], order[1]] = [order[1], order[0]];
-      return reorderBars(ctx, order);
-    },
-  },
-  {
-    id: 'bar-rotate',
-    name: 'Rotate bars',
-    group: 'Bars',
+    build: (ctx) => bars(ctx, swapBlocks(0, 1)) },
+  { id: 'swap-bars-2-3', name: 'Swap bars 2 & 3', group: 'Bars',
+    description: 'Plays 1 3 2 4 — pulls the turnaround forward',
+    build: (ctx) => bars(ctx, swapBlocks(1, 2)) },
+  { id: 'swap-bars-3-4', name: 'Swap bars 3 & 4', group: 'Bars',
+    description: 'Plays 1 2 4 3 — the classic turnaround flip',
+    build: (ctx) => bars(ctx, swapBlocks(2, 3)) },
+  { id: 'swap-bars-1-3', name: 'Swap bars 1 & 3', group: 'Bars',
+    description: 'Plays 3 2 1 4 — new opening, same ending',
+    build: (ctx) => bars(ctx, swapBlocks(0, 2)) },
+  { id: 'swap-bars-2-4', name: 'Swap bars 2 & 4', group: 'Bars',
+    description: 'Plays 1 4 3 2 — answers itself early',
+    build: (ctx) => bars(ctx, swapBlocks(1, 3)) },
+  { id: 'bar-rotate', name: 'Rotate bars →', group: 'Bars',
     description: 'Plays 2 3 4 1 — same bars, new downbeat',
-    build: (ctx) => {
-      const n = barCount(ctx);
-      return reorderBars(ctx, Array.from({ length: n }, (_, i) => (i + 1) % n));
-    },
-  },
-  {
-    id: 'last-bar-twice',
-    name: 'Last bar twice',
-    group: 'Bars',
-    description: 'Plays 1 2 4 4 — sits on the turnaround',
-    build: (ctx) => {
-      const order = identityBars(ctx);
-      if (order.length >= 2) order[order.length - 2] = order[order.length - 1];
-      return reorderBars(ctx, order);
-    },
-  },
-  {
-    id: 'first-bar-anchor',
-    name: 'Bar 1 every other',
-    group: 'Bars',
-    description: 'Plays 1 2 1 4 — keeps dragging you back to the top',
-    build: (ctx) => {
-      const order = identityBars(ctx);
-      for (let i = 2; i < order.length; i += 2) order[i] = 0;
-      return reorderBars(ctx, order);
-    },
-  },
-  {
-    id: 'one-bar-loop',
-    name: 'Lock to bar 2',
-    group: 'Bars',
-    description: 'Every bar replaced by bar 2 — a one-bar loop out of a longer one',
-    build: (ctx) => {
-      const n = barCount(ctx);
-      const pick = Math.min(1, n - 1);
-      return reorderBars(ctx, Array.from({ length: n }, () => pick));
-    },
-  },
-  {
-    id: 'bar-shuffle',
-    name: 'Shuffle bars',
-    group: 'Bars',
-    description: 'Whole bars dealt into a random order',
-    build: (ctx) => {
-      const order = identityBars(ctx);
-      for (let i = order.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [order[i], order[j]] = [order[j], order[i]];
-      }
-      return reorderBars(ctx, order);
-    },
-  },
-  {
-    id: 'bars-backwards',
-    name: 'Bars backwards',
-    group: 'Bars',
+    build: (ctx) => bars(ctx, rotateBlocks(1)) },
+  { id: 'bar-rotate-back', name: 'Rotate bars ←', group: 'Bars',
+    description: 'Plays 4 1 2 3 — the turnaround becomes the intro',
+    build: (ctx) => bars(ctx, rotateBlocks(-1)) },
+  { id: 'bars-backwards', name: 'Bars backwards', group: 'Bars',
     description: 'Plays 4 3 2 1, each bar still running forwards',
-    build: (ctx) => reorderBars(ctx, identityBars(ctx).reverse()),
-  },
+    build: (ctx) => bars(ctx, reverseBlocks()) },
+  { id: 'bar-shuffle', name: 'Shuffle bars', group: 'Bars',
+    description: 'Whole bars dealt into a random order',
+    build: (ctx) => bars(ctx, shuffleBlocks()) },
+  { id: 'bars-mirror', name: 'Mirror bars', group: 'Bars',
+    description: 'Plays 1 2 2 1 — out and back again',
+    build: (ctx) => bars(ctx, mirrorBlocks()) },
+  { id: 'bars-outside-in', name: 'Bars outside in', group: 'Bars',
+    description: 'Plays 1 4 2 3 — ends first, folding inwards',
+    build: (ctx) => bars(ctx, outsideIn()) },
+  { id: 'bars-doubled', name: 'Each bar twice', group: 'Bars',
+    description: 'Plays 1 1 2 2 — half the material, twice the weight',
+    build: (ctx) => bars(ctx, doubleUp()) },
+  { id: 'bars-swap-pairs', name: 'Bar pairs swapped', group: 'Bars',
+    description: 'Plays 2 1 4 3 — every pair flipped',
+    build: (ctx) => bars(ctx, swapPairs()) },
+  { id: 'last-bar-twice', name: 'Last bar twice', group: 'Bars',
+    description: 'Plays 1 2 4 4 — sits on the turnaround',
+    build: (ctx) => bars(ctx, (n) => Array.from({ length: n }, (_, i) => (i === n - 2 ? n - 1 : i))) },
+  { id: 'first-bar-anchor', name: 'Bar 1 every other', group: 'Bars',
+    description: 'Plays 1 2 1 4 — keeps dragging you back to the top',
+    build: (ctx) => bars(ctx, (n) => Array.from({ length: n }, (_, i) => (i % 2 === 0 && i > 0 ? 0 : i))) },
+  { id: 'bars-alternate-1-3', name: 'Alternate bars 1 & 3', group: 'Bars',
+    description: 'Plays 1 3 1 3 — two bars pretending to be four',
+    build: (ctx) => bars(ctx, alternate(0, 2)) },
+  { id: 'one-bar-loop', name: 'Lock to bar 1', group: 'Bars',
+    description: 'Every bar replaced by the first — a one-bar loop out of a longer one',
+    build: (ctx) => bars(ctx, lockTo(0)) },
+  { id: 'lock-bar-2', name: 'Lock to bar 2', group: 'Bars',
+    description: 'The second bar, over and over',
+    build: (ctx) => bars(ctx, lockTo(1)) },
+  { id: 'lock-last-bar', name: 'Lock to last bar', group: 'Bars',
+    description: 'The turnaround, over and over',
+    build: (ctx) => bars(ctx, lockTo(-1)) },
   {
-    id: 'interleave-bars',
-    name: 'Interleave bars',
-    group: 'Bars',
-    description: 'Alternates a beat of bar 1 with a beat of bar 2',
+    id: 'every-other-bar-reverse', name: 'Every other bar reversed', group: 'Bars',
+    description: 'Bars 2 and 4 play their slices backwards',
     build: (ctx) => {
+      const s = base(ctx);
       const per = stepsPerBar(ctx);
-      const beat = Math.max(1, ctx.division);
-      return permute(ctx, (i, len) => {
-        const beatIndex = Math.floor(i / beat);
-        const within = i % beat;
-        const fromBar = beatIndex % 2;
-        return (fromBar * per + Math.floor(beatIndex / 2) * beat + within) % len;
+      s.forEach((st, i) => {
+        if (Math.floor(i / per) % 2 === 1) st.reverse = true;
       });
+      return s;
     },
   },
   {
-    id: 'half-bar-swap',
-    name: 'Half-bar swap',
-    group: 'Bars',
-    description: 'Second half of every bar played first',
-    build: (ctx) => {
-      const per = stepsPerBar(ctx);
-      const half = Math.floor(per / 2);
-      return reorderWithinBars(
-        ctx,
-        Array.from({ length: per }, (_, i) => (i + half) % per),
-      );
-    },
-  },
-  {
-    id: 'junglify',
-    name: 'Junglify',
-    group: 'Bars',
+    id: 'junglify', name: 'Junglify', group: 'Bars',
     description: 'Amen-style: quarters resequenced, offbeats flipped, roll to finish',
     build: (ctx) => {
       const per = stepsPerBar(ctx);
       const q = Math.max(1, Math.floor(per / 4));
       // Swap the middle two quarters of every bar — the move that turns a
       // straight break into a jungle chop.
-      const within = Array.from({ length: per }, (_, i) => {
-        const quarter = Math.floor(i / q);
-        const off = i % q;
-        const mapped = quarter === 1 ? 2 : quarter === 2 ? 1 : quarter;
-        return mapped * q + off;
-      });
-      const s = reorderWithinBars(ctx, within);
-
+      const s = reorderBlocks(ctx, q, (n) =>
+        Array.from({ length: n }, (_, i) => {
+          const within = i % 4;
+          const mapped = within === 1 ? 2 : within === 2 ? 1 : within;
+          return Math.floor(i / 4) * 4 + mapped;
+        }),
+      );
       s.forEach((st, i) => {
         if (i % (q * 2) === q * 2 - 1) st.reverse = true;
         if (i % 2 === 1) {
@@ -453,7 +411,6 @@ export const PATTERN_PRESETS: PatternPreset[] = [
           st.gate = 0.75;
         }
       });
-
       const tail = [3, 4];
       tail.forEach((count, k) => {
         const st = s[s.length - tail.length + k];
@@ -466,26 +423,82 @@ export const PATTERN_PRESETS: PatternPreset[] = [
       return s;
     },
   },
-  {
-    id: 'every-other-bar-reverse',
-    name: 'Every other bar reversed',
-    group: 'Bars',
-    description: 'Bars 2 and 4 play their slices backwards',
-    build: (ctx) => {
-      const s = base(ctx);
-      const per = stepsPerBar(ctx);
-      s.forEach((st, i) => {
-        if (Math.floor(i / per) % 2 === 1) st.reverse = true;
-      });
-      return s;
-    },
-  },
+
+  // ── Half bars ────────────────────────────────────────────────────────────
+  { id: 'half-bar-swap', name: 'Swap halves in each bar', group: 'Half bars',
+    description: 'Second half of every bar played first',
+    build: (ctx) => halves(ctx, swapPairs()) },
+  { id: 'halves-backwards', name: 'Half bars backwards', group: 'Half bars',
+    description: 'Every half-bar in reverse order, each still forwards',
+    build: (ctx) => halves(ctx, reverseBlocks()) },
+  { id: 'halves-shuffle', name: 'Shuffle half bars', group: 'Half bars',
+    description: 'Half-bars dealt at random — busier than shuffling whole bars',
+    build: (ctx) => halves(ctx, shuffleBlocks()) },
+  { id: 'halves-rotate', name: 'Rotate halves →', group: 'Half bars',
+    description: 'Everything shifted along by half a bar',
+    build: (ctx) => halves(ctx, rotateBlocks(1)) },
+  { id: 'halves-rotate-back', name: 'Rotate halves ←', group: 'Half bars',
+    description: 'Half a bar earlier — lands the phrase off the downbeat',
+    build: (ctx) => halves(ctx, rotateBlocks(-1)) },
+  { id: 'halves-doubled', name: 'Each half twice', group: 'Half bars',
+    description: 'A A B B — call and response at half-bar scale',
+    build: (ctx) => halves(ctx, doubleUp()) },
+  { id: 'halves-mirror', name: 'Mirror halves', group: 'Half bars',
+    description: 'A B B A across the pattern',
+    build: (ctx) => halves(ctx, mirrorBlocks()) },
+  { id: 'halves-outside-in', name: 'Halves outside in', group: 'Half bars',
+    description: 'First, last, second, second-last',
+    build: (ctx) => halves(ctx, outsideIn()) },
+  { id: 'halves-every-other', name: 'Every other half', group: 'Half bars',
+    description: 'Drops the second half of each bar and repeats the first',
+    build: (ctx) => halves(ctx, everyOther()) },
+  { id: 'lock-first-half', name: 'Lock to first half', group: 'Half bars',
+    description: 'The opening half-bar, looped',
+    build: (ctx) => halves(ctx, lockTo(0)) },
+  { id: 'lock-last-half', name: 'Lock to last half', group: 'Half bars',
+    description: 'The closing half-bar, looped',
+    build: (ctx) => halves(ctx, lockTo(-1)) },
+  { id: 'halves-alternate', name: 'Alternate halves 1 & 3', group: 'Half bars',
+    description: 'Bounces between two half-bars a bar apart',
+    build: (ctx) => halves(ctx, alternate(0, 2)) },
+
+  // ── Beats ────────────────────────────────────────────────────────────────
+  { id: 'beats-backwards', name: 'Beats backwards', group: 'Beats',
+    description: 'Beat order reversed, each beat still forwards',
+    build: (ctx) => beats(ctx, reverseBlocks()) },
+  { id: 'beats-swap-pairs', name: 'Beat pairs swapped', group: 'Beats',
+    description: 'Plays 2 1 4 3 at beat scale — a constant trip',
+    build: (ctx) => beats(ctx, swapPairs()) },
+  { id: 'beats-rotate', name: 'Push a beat →', group: 'Beats',
+    description: 'Everything a beat later, wrapping round',
+    build: (ctx) => beats(ctx, rotateBlocks(1)) },
+  { id: 'beats-rotate-back', name: 'Pull a beat ←', group: 'Beats',
+    description: 'Everything a beat earlier',
+    build: (ctx) => beats(ctx, rotateBlocks(-1)) },
+  { id: 'beats-shuffle', name: 'Shuffle beats', group: 'Beats',
+    description: 'Beats dealt at random across the pattern',
+    build: (ctx) => beats(ctx, shuffleBlocks()) },
+  { id: 'beats-doubled', name: 'Each beat twice', group: 'Beats',
+    description: 'Every beat stated twice before moving on',
+    build: (ctx) => beats(ctx, doubleUp()) },
+  { id: 'beats-mirror', name: 'Mirror beats', group: 'Beats',
+    description: 'Out to the middle and back',
+    build: (ctx) => beats(ctx, mirrorBlocks()) },
+  { id: 'beats-outside-in', name: 'Beats outside in', group: 'Beats',
+    description: 'First beat, last beat, second, second-last',
+    build: (ctx) => beats(ctx, outsideIn()) },
+  { id: 'lock-beat-1', name: 'Lock to beat 1', group: 'Beats',
+    description: 'One beat looped for the whole pattern — instant stutter bed',
+    build: (ctx) => beats(ctx, lockTo(0)) },
+  { id: 'beats-alternate', name: 'Alternate beats 1 & 3', group: 'Beats',
+    description: 'Bounces between the first and third beats',
+    build: (ctx) => beats(ctx, alternate(0, 2)) },
 
   // ── Stutter & rolls ──────────────────────────────────────────────────────
   {
     id: 'roll-out',
     name: 'Roll out',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'Last four steps retrigger 2, 3, 4 then 6 times, decaying',
     build: (ctx) => {
       const s = base(ctx);
@@ -503,7 +516,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'final-bar-stutter',
     name: 'Final bar stutter',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'Whole last bar retriggered four times a step',
     build: (ctx) => {
       const s = base(ctx);
@@ -518,7 +531,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'beat-4-roll',
     name: 'Beat 4 roll',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'A rolled fill on the last beat of every bar',
     build: (ctx) => {
       const s = base(ctx);
@@ -535,7 +548,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'ratchet-ramp',
     name: 'Ratchet ramp',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'Retriggers climb 1, 2, 3, 4 across each bar',
     build: (ctx) => {
       const s = base(ctx);
@@ -550,7 +563,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'random-ratchets',
     name: 'Random ratchets',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'A scattering of steps burst into 2, 3 or 4',
     build: (ctx) => {
       const s = base(ctx);
@@ -566,7 +579,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'building-roll',
     name: 'Building roll',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'Retrigger count climbs from 1 to 8 across the pattern',
     build: (ctx) => {
       const s = base(ctx);
@@ -582,7 +595,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'machine-gun',
     name: 'Machine gun',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'Every fourth step bursts into four, hard decay',
     build: (ctx) => {
       const s = base(ctx);
@@ -598,7 +611,7 @@ export const PATTERN_PRESETS: PatternPreset[] = [
   {
     id: 'triplet-fill',
     name: 'Triplet fill',
-    group: 'Stutter & rolls',
+    group: 'Rolls',
     description: 'A three-hit burst on the last step of every bar',
     build: (ctx) => {
       const s = base(ctx);
