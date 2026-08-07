@@ -54,7 +54,7 @@ grid, and set a step's slice number directly in the inspector. Presets, transfor
 and the typed order live in palettes that stay open while you work, so the grid gets
 the screen.
 
-**Eighty-five presets**, one toolbar button per kind of move:
+**A hundred and eight presets**, one toolbar button per kind of move:
 
 | | |
 |---|---|
@@ -62,6 +62,8 @@ the screen.
 | **Half bars** (12) | Swap the halves of every bar, rotate by half a bar, mirror, every other half, lock to one |
 | **Beats** (10) | Push or pull a beat, swap beat pairs, mirror, shuffle, lock to beat 1 |
 | **Steps** (9) | Backwards, two-step, pairs swapped, odds then evens, scatter |
+| **FX** (11) | Telephone, underwater, wah, radio tuning, tremolo, auto pan, riser, faller, tape warble, sub drop, air |
+| **Characters** (12) | Whole recipes — Dubwise, Glitch, DnB roller, Footwork, Vaporwave, Dusty, Broken, Build and drop, Tape warp, Hyper, Ghost town, Stutter fade |
 | **Mutes** (9) · **Rolls** (8) · **Motion** (11) · **Feel** (5) | Gaps, ratchets, pitch/filter/pan sweeps, swing and probability |
 
 **Mix mode** turns presets into layers. Off, each one rebuilds from a straight chop

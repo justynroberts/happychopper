@@ -79,6 +79,14 @@ therefore needs no knowledge of which mode it's in — that's the whole mechanis
 so a new preset gets mix support for free as long as it starts there. `straight`
 is the exception and always rebuilds; the store forces `layer: false` for it.
 
+**Recipes compose other presets.** `chain(ctx, ids)` runs several presets back to
+back with `layer: true` — the Mix toggle used from the inside. That's how the
+Characters group works, and it means a recipe inherits any fix to the presets it's
+built from, and still honours the user's own Mix setting, because `base(ctx)`
+decides whether the chain starts from a straight chop or from what's already there.
+`chain` reads `PATTERN_PRESETS` at build time, not at module init, so a recipe
+referencing a preset declared later in the array is fine.
+
 **Block reordering is the workhorse.** Nearly every "move things around" preset is
 the same operation at a different scale: chop the pattern into equal blocks — bars,
 half bars, beats, single steps — and play them in a different order.

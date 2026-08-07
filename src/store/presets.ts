@@ -77,6 +77,26 @@ function permute(ctx: PresetContext, indexOf: (i: number, len: number) => number
   return s;
 }
 
+/**
+ * Runs several presets back to back, each one layering onto the last.
+ *
+ * This is the Mix toggle used from the inside: a recipe is literally "these
+ * presets, mixed". It also means a recipe inherits any fix to the presets it's
+ * built from, and honours the user's own Mix setting — `base(ctx)` decides
+ * whether the chain starts from a straight chop or from what you already have.
+ */
+function chain(ctx: PresetContext, ids: string[]): Step[] {
+  let steps = base(ctx);
+  for (const id of ids) {
+    const preset = PATTERN_PRESETS.find((p) => p.id === id);
+    if (preset) steps = preset.build({ ...ctx, steps, layer: true });
+  }
+  return steps;
+}
+
+/** Position through the pattern, 0..1. */
+const progress = (i: number, len: number) => (len <= 1 ? 0 : i / (len - 1));
+
 const stepsPerBar = (ctx: PresetContext) => Math.max(1, ctx.division * ctx.beatsPerBar);
 const halfBar = (ctx: PresetContext) => Math.max(1, Math.floor(stepsPerBar(ctx) / 2));
 const perBeat = (ctx: PresetContext) => Math.max(1, ctx.division);
@@ -840,6 +860,109 @@ export const PATTERN_PRESETS: PatternPreset[] = [
       return s;
     },
   },
+
+  // ── FX ───────────────────────────────────────────────────────────────────
+  { id: 'telephone', name: 'Telephone', group: 'FX',
+    description: 'Narrow band pass — everything sounds like it is down a wire',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st) => { st.filter = 'bandpass'; st.cutoff = 1500; st.resonance = 6; }); return s; } },
+  { id: 'underwater', name: 'Underwater', group: 'FX',
+    description: 'Low pass drifting slowly up and down',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => { const w = Math.sin(progress(i, s.length) * Math.PI * 2);
+        st.filter = 'lowpass'; st.cutoff = 400 * Math.pow(9, (w + 1) / 2); st.resonance = 5; }); return s; } },
+  { id: 'wah', name: 'Wah', group: 'FX',
+    description: 'Resonant sweep, four cycles across the pattern',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => { const w = Math.sin(progress(i, s.length) * Math.PI * 8);
+        st.filter = 'bandpass'; st.cutoff = 500 * Math.pow(14, (w + 1) / 2); st.resonance = 9; }); return s; } },
+  { id: 'radio-tuning', name: 'Radio tuning', group: 'FX',
+    description: 'Band pass hopping about like a dial being turned',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st) => { st.filter = 'bandpass'; st.cutoff = 400 + Math.random() * 5000;
+        st.resonance = 4 + Math.random() * 8; }); return s; } },
+  { id: 'tremolo', name: 'Tremolo', group: 'FX',
+    description: 'Level pumping between full and almost nothing',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => (st.gain = i % 2 === 0 ? 1.1 : 0.35)); return s; } },
+  { id: 'auto-pan', name: 'Auto pan', group: 'FX',
+    description: 'Smooth sweep across the stereo field, one cycle a bar',
+    build: (ctx) => { const s = base(ctx); const per = stepsPerBar(ctx);
+      s.forEach((st, i) => (st.pan = Math.sin(((i % per) / per) * Math.PI * 2) * 0.85)); return s; } },
+  { id: 'riser', name: 'Riser', group: 'FX',
+    description: 'Filter opens and pitch climbs together — a build in one preset',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => { const t = progress(i, s.length);
+        st.filter = 'lowpass'; st.cutoff = 400 * Math.pow(40, t); st.resonance = 4;
+        st.pitch = Math.round(t * 7); st.gain = 0.85 + t * 0.35; }); return s; } },
+  { id: 'faller', name: 'Faller', group: 'FX',
+    description: 'Everything sinks — filter closes, pitch drops, level backs off',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => { const t = progress(i, s.length);
+        st.filter = 'lowpass'; st.cutoff = 16000 * Math.pow(0.03, t); st.resonance = 3;
+        st.pitch = -Math.round(t * 9); st.gain = 1.05 - t * 0.35; }); return s; } },
+  { id: 'warble', name: 'Tape warble', group: 'FX',
+    description: 'Playback rate wandering slightly, like tired tape',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => (st.rate = 1 + Math.sin(progress(i, s.length) * Math.PI * 6) * 0.06)); return s; } },
+  { id: 'sub-drop', name: 'Sub drop', group: 'FX',
+    description: 'Downbeats an octave down and filtered dark, the rest untouched',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => { if (i % ctx.division !== 0) return;
+        st.pitch = -12; st.filter = 'lowpass'; st.cutoff = 900; st.gain = 1.15; }); return s; } },
+  { id: 'air', name: 'Air', group: 'FX',
+    description: 'High pass opens and closes — pulls the low end in and out',
+    build: (ctx) => { const s = base(ctx);
+      s.forEach((st, i) => { const w = Math.sin(progress(i, s.length) * Math.PI * 2);
+        st.filter = 'highpass'; st.cutoff = 200 * Math.pow(20, (w + 1) / 2); st.resonance = 2; }); return s; } },
+
+  // ── Characters ───────────────────────────────────────────────────────────
+  { id: 'dubwise', name: 'Dubwise', group: 'Characters',
+    description: 'Half time, offbeats filtered dark and long — space to drop echo on',
+    build: (ctx) => { const s = chain(ctx, ['half-time', 'back-half-reverse']);
+      s.forEach((st, i) => { if (i % 2 === 1) { st.filter = 'lowpass'; st.cutoff = 700; st.gain = 0.6; }
+        st.gate = 1; }); return s; } },
+  { id: 'glitch', name: 'Glitch', group: 'Characters',
+    description: 'Random slices, random ratchets, random gates, thrown across the field',
+    build: (ctx) => { const s = chain(ctx, ['scatter', 'random-ratchets', 'random-drops']);
+      s.forEach((st) => { if (Math.random() < 0.4) st.gate = 0.2 + Math.random() * 0.4;
+        if (Math.random() < 0.3) st.pan = Math.random() * 1.6 - 0.8; }); return s; } },
+  { id: 'dnb-roller', name: 'DnB roller', group: 'Characters',
+    description: 'Ghosted offbeats, thinned low end, rolling out of the last bar',
+    build: (ctx) => { const s = chain(ctx, ['ghost', 'roll-out']);
+      s.forEach((st, i) => { if (i % 2 === 1) { st.filter = 'highpass'; st.cutoff = 320; } }); return s; } },
+  { id: 'footwork', name: 'Footwork', group: 'Characters',
+    description: 'Triplet bursts, holes on the offbeats, octaves flying about',
+    build: (ctx) => chain(ctx, ['triplet-fill', 'mute-3rd', 'octave-jumps', 'beats-doubled']) },
+  { id: 'vaporwave', name: 'Vaporwave', group: 'Characters',
+    description: 'Half speed, pitched down, filtered soft, everything ringing on',
+    build: (ctx) => { const s = chain(ctx, ['half-time']);
+      s.forEach((st) => { st.pitch = -5; st.rate = 0.92; st.gate = 1;
+        st.filter = 'lowpass'; st.cutoff = 2600; st.resonance = 1.5; }); return s; } },
+  { id: 'dusty', name: 'Dusty', group: 'Characters',
+    description: 'Swung, ghosted, a little loose and rolled off — boom bap feel',
+    build: (ctx) => { const s = chain(ctx, ['swing-feel', 'ghost', 'humanize-gain']);
+      s.forEach((st) => { st.filter = 'lowpass'; st.cutoff = 6500; }); return s; } },
+  { id: 'broken', name: 'Broken', group: 'Characters',
+    description: 'Bars dealt at random, alternate slices reversed, holes throughout',
+    build: (ctx) => chain(ctx, ['bar-shuffle', 'alt-reverse', 'random-drops']) },
+  { id: 'build-drop', name: 'Build and drop', group: 'Characters',
+    description: 'Ratchets climb and the filter closes, then the last bar stutters out',
+    build: (ctx) => { const s = chain(ctx, ['building-roll', 'final-bar-stutter']);
+      s.forEach((st, i) => { const t = progress(i, s.length);
+        st.filter = 'lowpass'; st.cutoff = 16000 * Math.pow(0.04, t); st.resonance = 6; }); return s; } },
+  { id: 'tape-warp', name: 'Tape warp', group: 'Characters',
+    description: 'Loose timing, wandering speed, top end gone — a knackered cassette',
+    build: (ctx) => chain(ctx, ['drunk', 'warble', 'underwater']) },
+  { id: 'hyper', name: 'Hyper', group: 'Characters',
+    description: 'Double speed, machine-gun ratchets, pitched up and ping-ponging',
+    build: (ctx) => chain(ctx, ['double-time', 'machine-gun', 'ping-pong', 'pitch-rise']) },
+  { id: 'ghost-town', name: 'Ghost town', group: 'Characters',
+    description: 'Thins out as it goes and drifts off-mic — good for an outro',
+    build: (ctx) => chain(ctx, ['thin-out', 'faller', 'pan-drift']) },
+  { id: 'stutter-fade', name: 'Stutter fade', group: 'Characters',
+    description: 'Chance drops away while the ratchets pile up',
+    build: (ctx) => chain(ctx, ['ratchet-ramp', 'thin-out', 'highpass-fall']) },
 ];
 
 /** The one preset that must always be reachable. */
