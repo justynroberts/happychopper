@@ -8,10 +8,11 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { importAudioFile, registerBuffer } from '../audio/decode';
 import { sliceCount } from '../audio/slice';
 import { DEMO_KITS, renderKit, type DemoKit } from '../lib/demo';
+import { importPackBreak, loadBreakPack, type PackBreak } from '../lib/packs';
 import { useStore } from '../store/useStore';
 import type { SourceMeta } from '../types';
 
@@ -60,6 +61,28 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
   );
 
   /** Kits are generated, so their tempo is known exactly — no need to detect it. */
+  /** Real audio from `public/breaks/`, if any has been dropped in. */
+  const [packs, setPacks] = useState<PackBreak[]>([]);
+  useEffect(() => {
+    void loadBreakPack().then(setPacks);
+  }, []);
+
+  const loadPack = useCallback(
+    async (entry: PackBreak) => {
+      setLoading(true);
+      try {
+        const bpb = useStore.getState().project.beatsPerBar;
+        place(await importPackBreak(entry, bpb));
+        setUi({ view: 'sequence' });
+      } catch (err) {
+        notify(`Couldn't load ${entry.name}: ${(err as Error).message}`);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [place, setUi, notify],
+  );
+
   const loadKit = useCallback(
     (kit: DemoKit) => {
       const bpb = useStore.getState().project.beatsPerBar;
@@ -129,6 +152,37 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
 
       {showKits && (
         <div className="rise max-h-64 space-y-1 overflow-y-auto rounded-lg border border-ink-700 bg-ink-850 p-1">
+          {packs.length > 0 && (
+            <div className="label px-1 pt-0.5">Sample pack</div>
+          )}
+          {packs.map((entry, i) => (
+            <button
+              key={entry.id}
+              onClick={() => void loadPack(entry)}
+              style={{ '--i': i } as React.CSSProperties}
+              title={[entry.description, entry.credit, entry.source].filter(Boolean).join('\n')}
+              className="slide-in group w-full rounded-md px-2 py-1.5 text-left transition-colors hover:translate-x-0.5 hover:bg-volt-500/10"
+            >
+              <div className="flex items-baseline gap-1.5">
+                <span className="flex-1 truncate text-[11px] font-medium group-hover:text-volt-400">
+                  {entry.name}
+                </span>
+                {entry.bpm && <span className="mono text-[9px] text-ink-400">{entry.bpm}</span>}
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="flex-1 truncate text-[9px] leading-tight text-ink-500">
+                  {entry.credit ?? entry.description ?? ''}
+                </span>
+                {entry.licence && (
+                  <span className="mono shrink-0 rounded bg-ink-700 px-1 text-[8px] text-ink-300">
+                    {entry.licence}
+                  </span>
+                )}
+              </div>
+            </button>
+          ))}
+
+          {packs.length > 0 && <div className="label px-1 pt-1">Synthesised</div>}
           {DEMO_KITS.map((kit, i) => (
             <button
               key={kit.id}

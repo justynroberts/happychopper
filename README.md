@@ -116,6 +116,18 @@ tempo and re-detect all sit next to the BPM field.
 Stereo is preserved throughout; the WSOLA similarity search runs on a mono sum and
 applies the same offsets to both channels, so the image stays intact.
 
+## Adding real breaks
+
+The built-in library is synthesised so the repo ships no audio at all. To add real
+loops, drop the files into `public/breaks/` and list them in `manifest.json` —
+they appear in the library above the generated kits, with their licence shown.
+`public/breaks/README.md` has the field reference and, more importantly, a note on
+which licences actually permit redistribution. "Free to download" is not the same
+permission, and most commercial sample packs let you use the sounds in a track while
+explicitly forbidding shipping the raw samples.
+
+## Notes on the synthesised breaks
+
 The built-in breaks are synthesised, not sampled — the repo ships no audio. The
 Amen-style kit reproduces the structure that makes the original endlessly chop-able
 (two identical bars, bar 3 with its second snare pushed late, bar 4 with the downbeat
