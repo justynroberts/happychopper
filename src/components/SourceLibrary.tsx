@@ -155,11 +155,18 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
         />
       </button>
 
+      {/* max-height rather than the 0fr/1fr grid trick. This column is a
+          height-constrained flex container, so `1fr` resolved against leftover
+          space (about 5px) instead of the content. max-height has no such
+          dependency; the ceiling just needs to clear the content. */}
       <div
-        className={clsx(
-          'grid overflow-hidden transition-[grid-template-rows,opacity] duration-200',
-          showLoad ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
-        )}
+        className="shrink-0 overflow-hidden"
+        style={{
+          maxHeight: showLoad ? '12rem' : '0rem',
+          opacity: showLoad ? 1 : 0,
+          marginTop: showLoad ? undefined : '-0.5rem', // swallow the flex gap when shut
+          transition: 'max-height 220ms cubic-bezier(.4,0,.2,1), opacity 180ms ease, margin-top 220ms',
+        }}
       >
         <div className="min-h-0">
           <div className="flex flex-col gap-2 pt-2">
