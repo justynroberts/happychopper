@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import {
   ChevronDown,
   FileAudio,
+  FolderOpen,
   Loader2,
   Scissors,
   Sparkles,
@@ -29,6 +30,17 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
   const [dragOver, setDragOver] = useState(false);
   const [showKits, setShowKits] = useState(project.sources.length === 0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
+
+  // `webkitdirectory` isn't in React's typed attribute list, so it goes on the
+  // node directly. Selecting a folder keeps the audio on this machine — nothing
+  // is uploaded and nothing is bundled into the app.
+  useEffect(() => {
+    const el = folderRef.current;
+    if (!el) return;
+    el.setAttribute('webkitdirectory', '');
+    el.setAttribute('directory', '');
+  }, []);
 
   /**
    * Lands a freshly imported loop on the first empty track with a 1:1 pattern,
@@ -144,6 +156,40 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
         hidden
         onChange={(e) => {
           if (e.target.files) void ingest(e.target.files);
+          e.target.value = '';
+        }}
+      />
+
+      {/* A whole sample folder — the way to use a break library you already own
+          without shipping any of it. Files are read locally; none are uploaded. */}
+      <button
+        className="btn justify-center text-[11px]"
+        onClick={() => folderRef.current?.click()}
+        title="Point at a folder of breaks on this machine — nothing is uploaded"
+      >
+        <FolderOpen size={12} />
+        Load a folder
+      </button>
+      <input
+        ref={folderRef}
+        type="file"
+        multiple
+        hidden
+        onChange={(e) => {
+          const all = Array.from(e.target.files ?? []);
+          const audio = all.filter((f) =>
+            /\.(wav|mp3|ogg|flac|m4a|aac|aiff?)$/i.test(f.name),
+          );
+          if (audio.length === 0) {
+            notify('No audio files in that folder');
+          } else {
+            const skipped = all.length - audio.length;
+            notify(
+              `Loading ${audio.length} file${audio.length === 1 ? '' : 's'}` +
+                (skipped > 0 ? ` — skipped ${skipped} non-audio` : ''),
+            );
+            void ingest(audio);
+          }
           e.target.value = '';
         }}
       />
