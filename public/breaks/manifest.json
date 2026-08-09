@@ -1,4 +1,590 @@
 {
-  "$comment": "Drop audio files in this folder and list them here. See README.md alongside this file for the field reference and what licences are safe to ship.",
-  "breaks": []
+  "breaks": [
+    {
+      "id": "fs111158",
+      "name": "Drumloop 96bpm en marcha pero suavesito",
+      "file": "111158__bronxio__drumloop-96bpm-en-marcha-pero-suavesito.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 96
+    },
+    {
+      "id": "fs111159",
+      "name": "Drumloop 96bpm en marcha",
+      "file": "111159__bronxio__drumloop-96bpm-en-marcha.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 96
+    },
+    {
+      "id": "fs111302",
+      "name": "Drumloop 100 bpm funky drummer breathing beatbox a",
+      "file": "111302__bronxio__drumloop-100-bpm-funky-drummer-breathing-beatbox-a.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100
+    },
+    {
+      "id": "fs111303",
+      "name": "Drumloop 100 bpm funky drummer breathing beatbox b",
+      "file": "111303__bronxio__drumloop-100-bpm-funky-drummer-breathing-beatbox-b.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100
+    },
+    {
+      "id": "fs111304",
+      "name": "Drumloop 100 bpm funky drummer dirty or dark breathing beatbox a",
+      "file": "111304__bronxio__drumloop-100-bpm-funky-drummer-dirty-or-dark-breathing-beatbox-a.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100
+    },
+    {
+      "id": "fs199860",
+      "name": "Drumloop funky drummer with swing",
+      "file": "199860__bronxio__drumloop-funky-drummer-with-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/"
+    },
+    {
+      "id": "fs199861",
+      "name": "Drumloop classic breakbeat 1 think",
+      "file": "199861__bronxio__drumloop-classic-breakbeat-1-think.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/"
+    },
+    {
+      "id": "fs199862",
+      "name": "Drumloop classic breakbeat 2",
+      "file": "199862__bronxio__drumloop-classic-breakbeat-2.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/"
+    },
+    {
+      "id": "fs199867",
+      "name": "Drumloop free try 2 90 bpm",
+      "file": "199867__bronxio__drumloop-free-try-2-90-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90
+    },
+    {
+      "id": "fs199868",
+      "name": "Drumloop free try wait a minute 90 bpm",
+      "file": "199868__bronxio__drumloop-free-try-wait-a-minute-90-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90
+    },
+    {
+      "id": "fs199869",
+      "name": "Drumloop classic breakbeat 4 its a new day break",
+      "file": "199869__bronxio__drumloop-classic-breakbeat-4-its-a-new-day-break.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/"
+    },
+    {
+      "id": "fs199870",
+      "name": "Drumloop thick giz rap 8 bars 90 bpm",
+      "file": "199870__bronxio__drumloop-thick-giz-rap-8-bars-90-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90,
+      "bars": 8
+    },
+    {
+      "id": "fs199871",
+      "name": "Drumloop basic variation 8 bars 90 bpm",
+      "file": "199871__bronxio__drumloop-basic-variation-8-bars-90-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90,
+      "bars": 8
+    },
+    {
+      "id": "fs199872",
+      "name": "Drumloop classic breakbeat 3 funky drummer 90 bpm",
+      "file": "199872__bronxio__drumloop-classic-breakbeat-3-funky-drummer-90-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90
+    },
+    {
+      "id": "fs199873",
+      "name": "Drumloop free try 1 90 bpm",
+      "file": "199873__bronxio__drumloop-free-try-1-90-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90
+    },
+    {
+      "id": "fs199874",
+      "name": "Drumloop free try basic 90 bpm",
+      "file": "199874__bronxio__drumloop-free-try-basic-90-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90
+    },
+    {
+      "id": "fs199875",
+      "name": "Funky drummer with reverses",
+      "file": "199875__bronxio__funky-drummer-with-reverses.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/"
+    },
+    {
+      "id": "fs200173",
+      "name": "Drumloop classic breakbeat 5 jungle tambourine",
+      "file": "200173__bronxio__drumloop-classic-breakbeat-5-jungle-tambourine.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/"
+    },
+    {
+      "id": "fs200174",
+      "name": "Drumloop classic breakbeat amen break at 120 bpm",
+      "file": "200174__bronxio__drumloop-classic-breakbeat-amen-break-at-120-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 120
+    },
+    {
+      "id": "fs238884",
+      "name": "Drumloop pintura abstracta 4 bar 80 bpm no swing",
+      "file": "238884__bronxio__drumloop-pintura-abstracta-4-bar-80-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 80,
+      "bars": 4
+    },
+    {
+      "id": "fs239077",
+      "name": "Drumloop jungle or not to jungle 2 bar 100 bpm swing",
+      "file": "239077__bronxio__drumloop-jungle-or-not-to-jungle-2-bar-100-bpm-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100,
+      "bars": 2
+    },
+    {
+      "id": "fs239078",
+      "name": "Drumloop jungle thought 2 bar 100 bpm swing",
+      "file": "239078__bronxio__drumloop-jungle-thought-2-bar-100-bpm-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100,
+      "bars": 2
+    },
+    {
+      "id": "fs239079",
+      "name": "Drumloop classic breakbeat 6 jungle 100 bpm",
+      "file": "239079__bronxio__drumloop-classic-breakbeat-6-jungle-100-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100
+    },
+    {
+      "id": "fs239080",
+      "name": "Drumloop classic breakbeat 7 100 bpm",
+      "file": "239080__bronxio__drumloop-classic-breakbeat-7-100-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100
+    },
+    {
+      "id": "fs239081",
+      "name": "Drumloop classic breakbeat 6 jungle variant 100 bpm",
+      "file": "239081__bronxio__drumloop-classic-breakbeat-6-jungle-variant-100-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100
+    },
+    {
+      "id": "fs239474",
+      "name": "Drumloop 90 fd more 1 bar 90 bpm no swing",
+      "file": "239474__bronxio__drumloop-90-fd-more-1-bar-90-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90,
+      "bars": 1
+    },
+    {
+      "id": "fs239548",
+      "name": "Drumloop for chaos bass 4 bar 95 bpm swing",
+      "file": "239548__bronxio__drumloop-for-chaos-bass-4-bar-95-bpm-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 95,
+      "bars": 4
+    },
+    {
+      "id": "fs239549",
+      "name": "Drumloop for chaos bass no hihat 4 bar 95 bpm swing",
+      "file": "239549__bronxio__drumloop-for-chaos-bass-no-hihat-4-bar-95-bpm-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 95,
+      "bars": 4
+    },
+    {
+      "id": "fs239552",
+      "name": "Drumloop a new age starts 2 2 bar 98 bpm no swing",
+      "file": "239552__bronxio__drumloop-a-new-age-starts-2-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239553",
+      "name": "Drumloop a new age starts 2 break 2 bar 98 bpm no swing",
+      "file": "239553__bronxio__drumloop-a-new-age-starts-2-break-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239554",
+      "name": "Drumloop a new age starts 1 2 bar 98 bpm no swing",
+      "file": "239554__bronxio__drumloop-a-new-age-starts-1-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239555",
+      "name": "Drumloop a new age starts 1 break 2 bar 98 bpm no swing",
+      "file": "239555__bronxio__drumloop-a-new-age-starts-1-break-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239556",
+      "name": "Drumloop a new age starts kickhihat fill 2 bar 98 bpm no swing",
+      "file": "239556__bronxio__drumloop-a-new-age-starts-kickhihat-fill-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239557",
+      "name": "Drumloop a new age starts kick starting hihat 2 bar 98 bpm no swing",
+      "file": "239557__bronxio__drumloop-a-new-age-starts-kick-starting-hihat-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239558",
+      "name": "Drumloop a new age starts zlow 2 bar 98 bpm no swing",
+      "file": "239558__bronxio__drumloop-a-new-age-starts-zlow-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239559",
+      "name": "Drumloop a new age starts zlow break 2 bar 98 bpm no swing",
+      "file": "239559__bronxio__drumloop-a-new-age-starts-zlow-break-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239560",
+      "name": "Drumloop a new age starts kick 2 bar 98 bpm no swing",
+      "file": "239560__bronxio__drumloop-a-new-age-starts-kick-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239561",
+      "name": "Drumloop a new age starts kickhihat 2 bar 98 bpm no swing",
+      "file": "239561__bronxio__drumloop-a-new-age-starts-kickhihat-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239562",
+      "name": "Drumloop a basic one 1 bar 98 bpm no swing",
+      "file": "239562__bronxio__drumloop-a-basic-one-1-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 1
+    },
+    {
+      "id": "fs239563",
+      "name": "Drumloop a new age starts variant 2 bar 98 bpm no swing",
+      "file": "239563__bronxio__drumloop-a-new-age-starts-variant-2-bar-98-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 98,
+      "bars": 2
+    },
+    {
+      "id": "fs239564",
+      "name": "Drumloop classic breakbeat 8 swinging ride",
+      "file": "239564__bronxio__drumloop-classic-breakbeat-8-swinging-ride.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/"
+    },
+    {
+      "id": "fs240080",
+      "name": "Drumloop crunch domain jungle 2 bar 140 70 bpm",
+      "file": "240080__bronxio__drumloop-crunch-domain-jungle-2-bar-140-70-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 70,
+      "bars": 2
+    },
+    {
+      "id": "fs240081",
+      "name": "Drumloop crunch domain basic 2 bar 140 70 bpm",
+      "file": "240081__bronxio__drumloop-crunch-domain-basic-2-bar-140-70-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 70,
+      "bars": 2
+    },
+    {
+      "id": "fs240084",
+      "name": "Drumloop crunch domain funky drummer 2 bar 140 70 bpm",
+      "file": "240084__bronxio__drumloop-crunch-domain-funky-drummer-2-bar-140-70-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 70,
+      "bars": 2
+    },
+    {
+      "id": "fs240085",
+      "name": "Drumloop dance basic 2 bar 140 bpm no swing",
+      "file": "240085__bronxio__drumloop-dance-basic-2-bar-140-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 140,
+      "bars": 2
+    },
+    {
+      "id": "fs240086",
+      "name": "Drumloop dance amen break 2 bar 140 bpm no swing",
+      "file": "240086__bronxio__drumloop-dance-amen-break-2-bar-140-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 140,
+      "bars": 2
+    },
+    {
+      "id": "fs240087",
+      "name": "Drumloop dance amen break fill 2 bar 140 bpm no swing",
+      "file": "240087__bronxio__drumloop-dance-amen-break-fill-2-bar-140-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 140,
+      "bars": 2
+    },
+    {
+      "id": "fs240088",
+      "name": "Drumloop crunch domain amen break 2 bar 140 70 bpm",
+      "file": "240088__bronxio__drumloop-crunch-domain-amen-break-2-bar-140-70-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 70,
+      "bars": 2
+    },
+    {
+      "id": "fs240089",
+      "name": "Drumloop lo fi base 2 2 bar 70 bpm swing",
+      "file": "240089__bronxio__drumloop-lo-fi-base-2-2-bar-70-bpm-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 70,
+      "bars": 2
+    },
+    {
+      "id": "fs240090",
+      "name": "Drumloop lo fi base 1 2 bar 70 bpm swing",
+      "file": "240090__bronxio__drumloop-lo-fi-base-1-2-bar-70-bpm-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 70,
+      "bars": 2
+    },
+    {
+      "id": "fs240095",
+      "name": "Drumloop 34 breakbeats 2 4 bar 135 bpm",
+      "file": "240095__bronxio__drumloop-34-breakbeats-2-4-bar-135-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 135,
+      "bars": 4
+    },
+    {
+      "id": "fs240096",
+      "name": "Drumloop 34 breakbeats 3 4 bar 135 bpm",
+      "file": "240096__bronxio__drumloop-34-breakbeats-3-4-bar-135-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 135,
+      "bars": 4
+    },
+    {
+      "id": "fs240097",
+      "name": "Drumloop 34 breakbeats 1 4 bar 135 bpm",
+      "file": "240097__bronxio__drumloop-34-breakbeats-1-4-bar-135-bpm.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 135,
+      "bars": 4
+    },
+    {
+      "id": "fs240098",
+      "name": "Drumloop the bigbeat a 100 one 1 bar 100 bpm no swing",
+      "file": "240098__bronxio__drumloop-the-bigbeat-a-100-one-1-bar-100-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100,
+      "bars": 1
+    },
+    {
+      "id": "fs240099",
+      "name": "Drumloop wey 4 bar 90 bpm no swing",
+      "file": "240099__bronxio__drumloop-wey-4-bar-90-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 90,
+      "bars": 4
+    },
+    {
+      "id": "fs242963",
+      "name": "Classic breakbeats apache processed 4 bar",
+      "file": "242963__bronxio__classic-breakbeats-apache-processed-4-bar.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bars": 4
+    },
+    {
+      "id": "fs242964",
+      "name": "Classic breakbeats apache processed 2 bar",
+      "file": "242964__bronxio__classic-breakbeats-apache-processed-2-bar.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bars": 2
+    },
+    {
+      "id": "fs242965",
+      "name": "Classic breakbeats apache original 4 bars",
+      "file": "242965__bronxio__classic-breakbeats-apache-original-4-bars.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bars": 4
+    },
+    {
+      "id": "fs242966",
+      "name": "Classic breakbeats apache original 2 bars",
+      "file": "242966__bronxio__classic-breakbeats-apache-original-2-bars.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bars": 2
+    },
+    {
+      "id": "fs242967",
+      "name": "Drumloop the bigbeat a 100 one complete 4 bar 100 bpm no swing",
+      "file": "242967__bronxio__drumloop-the-bigbeat-a-100-one-complete-4-bar-100-bpm-no-swing.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bpm": 100,
+      "bars": 4
+    },
+    {
+      "id": "fs242968",
+      "name": "Classic breakbeats apache middle break processed 2 bar",
+      "file": "242968__bronxio__classic-breakbeats-apache-middle-break-processed-2-bar.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bars": 2
+    },
+    {
+      "id": "fs242969",
+      "name": "Classic breakbeats apache middle break original 2 bar",
+      "file": "242969__bronxio__classic-breakbeats-apache-middle-break-original-2-bar.wav",
+      "licence": "CC0",
+      "credit": "Bronxio (freesound.org)",
+      "source": "https://freesound.org/people/Bronxio/packs/12756/",
+      "bars": 2
+    }
+  ]
 }

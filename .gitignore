@@ -4,3 +4,6 @@ dist/
 .DS_Store
 .vite/
 *.local
+
+# Source archives — the extracted wavs under public/breaks/ are what ship
+*.zip
