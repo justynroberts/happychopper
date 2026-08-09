@@ -29,6 +29,7 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
   const [loading, setLoading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [showKits, setShowKits] = useState(project.sources.length === 0);
+  const [showLoad, setShowLoad] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const folderRef = useRef<HTMLInputElement>(null);
 
@@ -140,14 +141,48 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
         Find loops in a track
       </button>
 
+      {/* Loading samples is the occasional job — collapsed by default so the
+          column stays about the loops you already have. */}
       <button
-        className="btn justify-center text-[11px]"
-        onClick={() => inputRef.current?.click()}
-        title="Load a loop that's already cut — drag and drop works too"
+        className={clsx('btn justify-center', showLoad && 'btn-active')}
+        onClick={() => setShowLoad((v) => !v)}
       >
         <Upload size={12} />
-        Import a loop
+        Load samples
+        <ChevronDown
+          size={12}
+          className={clsx('ml-auto transition-transform', showLoad && 'rotate-180')}
+        />
       </button>
+
+      <div
+        className={clsx(
+          'grid overflow-hidden transition-[grid-template-rows,opacity] duration-200',
+          showLoad ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        )}
+      >
+        <div className="min-h-0">
+          <div className="flex flex-col gap-2 pt-2">
+            <button
+              className="btn justify-center text-[11px]"
+              onClick={() => inputRef.current?.click()}
+              title="Load a loop that's already cut — drag and drop works too"
+            >
+              <Upload size={12} />
+              Import a loop
+            </button>
+
+            <button
+              className="btn justify-center text-[11px]"
+              onClick={() => folderRef.current?.click()}
+              title="Point at a folder of breaks on this machine — nothing is uploaded"
+            >
+              <FolderOpen size={12} />
+              Load a folder
+            </button>
+          </div>
+        </div>
+      </div>
       <input
         ref={inputRef}
         type="file"
@@ -162,14 +197,6 @@ export function SourceLibrary({ onFindLoops }: { onFindLoops: () => void }) {
 
       {/* A whole sample folder — the way to use a break library you already own
           without shipping any of it. Files are read locally; none are uploaded. */}
-      <button
-        className="btn justify-center text-[11px]"
-        onClick={() => folderRef.current?.click()}
-        title="Point at a folder of breaks on this machine — nothing is uploaded"
-      >
-        <FolderOpen size={12} />
-        Load a folder
-      </button>
       <input
         ref={folderRef}
         type="file"
